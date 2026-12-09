@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agentic AI Engineering — v3 Mastery Tracker ($0 Budget)</title>
+  <title>Agentic AI Engineering — Execution Tracker</title>
   <style>
     :root {
       --bg-primary: #f6f7f9;
@@ -434,14 +434,58 @@
       color: var(--text-primary);
     }
 
-    /* Schedule Config Bar */
-    .schedule-bar {
+    /* Schedule Config Bar (Collapsible) */
+    details.schedule-bar {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: 14px 16px;
       margin-top: 12px;
       box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    summary.schedule-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+
+    summary.schedule-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary.schedule-summary:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .schedule-summary-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .schedule-chevron {
+      font-size: 11px;
+      color: var(--text-secondary);
+      transition: transform 0.18s ease;
+      display: inline-block;
+    }
+
+    details.schedule-bar:not([open]) .schedule-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .schedule-bar-body {
+      padding: 12px 16px 14px;
+      border-top: 1px solid var(--border-subtle);
     }
 
     .schedule-bar-header {
@@ -1169,6 +1213,463 @@
       font-size: 12px;
       color: var(--text-muted);
     }
+
+    /* Interactive Architecture & Concepts Explorer */
+    .arch-explorer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.92fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .arch-explorer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .arch-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-width: 0;
+    }
+
+    .arch-layer {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--layer-color, var(--accent-primary));
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .arch-layer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .arch-layer-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .arch-layer-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      background: var(--layer-bg, var(--accent-soft));
+      color: var(--layer-color, var(--accent-primary));
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .arch-layer-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .arch-layer-phases {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .arch-nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+      gap: 7px;
+    }
+
+    .arch-node {
+      appearance: none;
+      text-align: left;
+      font-family: var(--font-sans);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      min-width: 0;
+    }
+
+    .arch-node:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--layer-color, var(--accent-primary));
+      transform: translateY(-1px);
+    }
+
+    .arch-node:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 1px;
+    }
+
+    .arch-node.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .arch-node.pillar-match:not(.selected) {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px var(--cyan-bg);
+    }
+
+    .arch-node.pillar-dimmed:not(.selected) {
+      opacity: 0.42;
+    }
+
+    .arch-node-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .arch-node-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .arch-flow-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 3px 0;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .arch-flow-connector svg {
+      flex-shrink: 0;
+      color: var(--accent-primary);
+    }
+
+    .arch-flow-pill {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 1px 9px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Concept Explainer Inspector */
+    .arch-inspector {
+      position: sticky;
+      top: 74px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-top: 3px solid var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    @media (max-width: 1080px) {
+      .arch-inspector {
+        position: static;
+      }
+    }
+
+    .arch-inspector-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .arch-inspector-nav {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .arch-inspector-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .arch-inspector-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .arch-mini-flow-wrap {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .arch-field-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .arch-mini-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .arch-flow-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .arch-flow-arrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-primary);
+      user-select: none;
+    }
+
+    .arch-field-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .arch-field-callout {
+      background: var(--warning-bg);
+      border-left: 3px solid var(--warning);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .arch-tools-row,
+    .arch-phases-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .arch-tool-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--code-bg);
+      color: var(--accent-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Core Concepts Glossary (8 Pillars) & lang* Ecosystem */
+    .arch-sub-block {
+      margin-top: 16px;
+    }
+
+    .pillars-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pillars-filter-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pillar-filter-btn {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .pillar-filter-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--text-primary);
+    }
+
+    .pillar-filter-btn.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #fff;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+      gap: 10px;
+    }
+
+    .pillar-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      min-width: 0;
+    }
+
+    .pillar-card.highlighted {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px var(--cyan-bg);
+      background: var(--bg-card);
+    }
+
+    .pillar-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pillar-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .pillar-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .pillar-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* lang* Ecosystem Decoded */
+    .lang-eco-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 10px;
+    }
+
+    .lang-eco-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .lang-eco-card.lang-oss-alt {
+      border-left: 3px solid var(--success);
+    }
+
+    .lang-eco-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .lang-eco-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    .lang-eco-row {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.42;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .lang-eco-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    @keyframes phaseFlashRing {
+      0% { box-shadow: 0 0 0 3px var(--accent-primary), var(--shadow-md); }
+      70% { box-shadow: 0 0 0 3px var(--accent-primary), var(--shadow-md); }
+      100% { box-shadow: var(--shadow-sm); }
+    }
+
+    .block-card.phase-flash {
+      animation: phaseFlashRing 1.6s ease-out;
+    }
   </style>
 </head>
 <body>
@@ -1177,10 +1678,10 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-title">
-        <span class="brand-badge">v3 · $0 PLAN</span>
+        <span class="brand-badge">AGENTIC AI</span>
         <div>
-          <h1>Agentic AI Engineering — v3 Mastery Tracker</h1>
-          <div class="brand-subtitle">Phases 0–15 + Buffer (~420h) · All Major Frameworks · Built-in MCP Server · $0 Budget</div>
+          <h1>Agentic AI Engineering — Execution Tracker</h1>
+          <div class="brand-subtitle">Phases 0–15 + Buffer (~420h) · All Major Frameworks · Built-in MCP Server</div>
         </div>
       </div>
 
@@ -1244,50 +1745,61 @@
           </div>
         </div>
 
-        <!-- Dynamic Schedule & Velocity Calculator -->
-        <div class="schedule-bar" aria-label="Dynamic Schedule Configuration">
-          <div class="schedule-bar-header">
+        <!-- Dynamic Schedule & Velocity Calculator (Collapsed by Default) -->
+        <details class="schedule-bar" id="scheduleDetails" aria-label="Dynamic Schedule Configuration">
+          <summary class="schedule-summary">
             <div class="schedule-bar-title">⚡ Schedule &amp; Velocity Calculator (~420h Total)</div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div class="mode-toggle" role="group" aria-label="Schedule Pace Mode">
-                <button type="button" id="modeWeeklyBtn" class="active">Hours / Week</button>
-                <button type="button" id="modeDailyBtn">Hours / Day</button>
+            <div class="schedule-summary-right">
+              <span class="badge badge-info" id="schedSummaryPace">12.0 hrs/wk</span>
+              <span class="badge badge-neutral" id="schedSummaryFinish">Projected finish: —</span>
+              <span class="schedule-chevron" aria-hidden="true">▼</span>
+            </div>
+          </summary>
+
+          <div class="schedule-bar-body">
+            <div class="schedule-bar-header">
+              <div style="font-size:12px; color:var(--text-secondary);">Adjust your start date or weekly/daily pace to recalculate all phase projections:</div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div class="mode-toggle" role="group" aria-label="Schedule Pace Mode">
+                  <button type="button" id="modeWeeklyBtn" class="active">Hours / Week</button>
+                  <button type="button" id="modeDailyBtn">Hours / Day</button>
+                </div>
+                <button class="btn btn-sm" type="button" id="presetWeeklyBtn">12h/wk (35 wks)</button>
+                <button class="btn btn-sm" type="button" id="presetDailyBtn">6h/day (70 days)</button>
               </div>
-              <button class="btn btn-sm" type="button" id="presetWeeklyBtn">12h/wk (35 wks)</button>
-              <button class="btn btn-sm" type="button" id="presetDailyBtn">6h/day (70 days)</button>
+            </div>
+
+            <div class="schedule-grid">
+              <div class="input-group">
+                <label for="startDateInput">1. Plan Start Date</label>
+                <input type="date" id="startDateInput" />
+              </div>
+
+              <div class="input-group">
+                <label for="paceValueInput" id="paceInputLabel">2. Pace (Hours / Week)</label>
+                <input type="number" id="paceValueInput" min="0.5" max="112" step="0.5" value="12" />
+              </div>
+
+              <div class="velocity-pill">
+                <span class="label">Effective Pace</span>
+                <span class="val" id="effectivePaceDisplay">12.0 hrs/wk</span>
+                <span style="font-size:11px; color:var(--text-secondary);" id="effectiveSubDisplay">1.71 hrs/day avg</span>
+              </div>
+
+              <div class="velocity-pill">
+                <span class="label">Total Plan Duration (420h)</span>
+                <span class="val" id="totalDurationDisplay">35.0 wks (245d)</span>
+                <span style="font-size:11px; color:var(--text-secondary);" id="baselineFinishDisplay">Baseline end: —</span>
+              </div>
+
+              <div class="velocity-pill">
+                <span class="label">Live Projected Finish</span>
+                <span class="val" id="liveProjectedDisplay">—</span>
+                <span style="font-size:11px; color:var(--text-secondary);" id="liveDaysRemDisplay">— days remaining</span>
+              </div>
             </div>
           </div>
-
-          <div class="schedule-grid">
-            <div class="input-group">
-              <label for="startDateInput">1. Plan Start Date</label>
-              <input type="date" id="startDateInput" />
-            </div>
-
-            <div class="input-group">
-              <label for="paceValueInput" id="paceInputLabel">2. Pace (Hours / Week)</label>
-              <input type="number" id="paceValueInput" min="0.5" max="112" step="0.5" value="12" />
-            </div>
-
-            <div class="velocity-pill">
-              <span class="label">Effective Pace</span>
-              <span class="val" id="effectivePaceDisplay">12.0 hrs/wk</span>
-              <span style="font-size:11px; color:var(--text-secondary);" id="effectiveSubDisplay">1.71 hrs/day avg</span>
-            </div>
-
-            <div class="velocity-pill">
-              <span class="label">Total Plan Duration (420h)</span>
-              <span class="val" id="totalDurationDisplay">35.0 wks (245d)</span>
-              <span style="font-size:11px; color:var(--text-secondary);" id="baselineFinishDisplay">Baseline end: —</span>
-            </div>
-
-            <div class="velocity-pill">
-              <span class="label">Live Projected Finish</span>
-              <span class="val" id="liveProjectedDisplay">—</span>
-              <span style="font-size:11px; color:var(--text-secondary);" id="liveDaysRemDisplay">— days remaining</span>
-            </div>
-          </div>
-        </div>
+        </details>
 
         <!-- Executive KPI Summary Cards -->
         <div class="kpi-grid" aria-label="Executive KPI Summary">
@@ -1355,6 +1867,64 @@
             <div class="kpi-sub">
               <span id="kpiCheckersSub">Phases 0–15 automated gates</span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 1B: INTERACTIVE ARCHITECTURE & CONCEPTS EXPLORER -->
+      <section class="page-section" id="architecture-map">
+        <div class="section-heading">
+          <span>🏛️ Interactive Architecture &amp; Concepts Explorer</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="badge badge-info">Click any component to inspect</span>
+            <span class="badge badge-success">100% Offline · 7 Production Layers</span>
+          </div>
+        </div>
+
+        <div class="arch-explorer-grid">
+          <!-- Left: 7-Layer End-to-End Architecture Stack -->
+          <div class="arch-stack" id="archDiagramStack" aria-label="7-Layer Production Architecture Diagram">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <!-- Right: Interactive Concept Explainer Card -->
+          <aside class="arch-inspector" id="archInspector" aria-live="polite" aria-label="Component Concept Explainer">
+            <!-- Populated dynamically by JS -->
+          </aside>
+        </div>
+
+        <!-- Core Concepts Glossary (8 Pillars) -->
+        <div class="panel-card arch-sub-block" id="concepts-glossary">
+          <h3>
+            <span>🧭 Core Concepts Glossary — 8 Engineering Pillars</span>
+            <span id="pillarHighlightBadge" class="badge badge-cyan" style="display:none;">Highlighting in diagram</span>
+          </h3>
+          <div class="pillars-toolbar">
+            <div class="pillars-filter-strip" id="pillarsFilterStrip" role="group" aria-label="Filter 8 Pillars">
+              <button type="button" class="pillar-filter-btn active" data-pillar-group="all">All 8 Pillars</button>
+              <button type="button" class="pillar-filter-btn" data-pillar-group="foundations">1–2 Foundations &amp; Frameworks</button>
+              <button type="button" class="pillar-filter-btn" data-pillar-group="data-proto">3–4 RAG, Memory &amp; Protocols</button>
+              <button type="button" class="pillar-filter-btn" data-pillar-group="prod">5–6 Swarms &amp; Production</button>
+              <button type="button" class="pillar-filter-btn" data-pillar-group="ops">7–8 Security, Evals &amp; Deploy</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="clearPillarHighlightBtn" style="display:none;">Clear Diagram Highlight</button>
+          </div>
+          <div class="pillars-grid" id="pillarsGrid">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- The lang* Ecosystem Decoded -->
+        <div class="panel-card arch-sub-block" id="lang-ecosystem">
+          <h3>
+            <span>🔤 The <code>lang*</code> Ecosystem Decoded (6 Tools Side-by-Side)</span>
+            <span class="badge badge-warning">Note: Langfuse is NOT made by LangChain</span>
+          </h3>
+          <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px;">
+            Six similarly named tools that solve completely different problems. Use this cheat sheet to keep them straight:
+          </p>
+          <div class="lang-eco-grid" id="langEcosystemGrid">
+            <!-- Populated dynamically by JS -->
           </div>
         </div>
       </section>
@@ -2667,9 +3237,10 @@
       document.getElementById("modeDailyBtn").classList.toggle("active", isDaily);
       document.getElementById("paceInputLabel").textContent = isDaily ? "2. Pace (Hours / Day)" : "2. Pace (Hours / Week)";
 
-      document.getElementById("effectivePaceDisplay").textContent = isDaily
+      const paceLabel = isDaily
         ? `${sched.dailyRate.toFixed(1)} hrs/day`
         : `${sched.weeklyRate.toFixed(1)} hrs/wk`;
+      document.getElementById("effectivePaceDisplay").textContent = paceLabel;
       document.getElementById("effectiveSubDisplay").textContent = isDaily
         ? `${sched.weeklyRate.toFixed(1)} hrs/wk equiv`
         : `${sched.dailyRate.toFixed(2)} hrs/day avg`;
@@ -2680,10 +3251,20 @@
         ? `${totalWeeks} wks (${totalDays}d)`
         : "Set pace > 0";
       document.getElementById("baselineFinishDisplay").textContent = `Baseline end: ${formatShortDate(sched.baselineEnd)}`;
-      document.getElementById("liveProjectedDisplay").textContent = formatShortDate(sched.liveEnd);
+      const liveFinishStr = formatShortDate(sched.liveEnd);
+      document.getElementById("liveProjectedDisplay").textContent = liveFinishStr;
       document.getElementById("liveDaysRemDisplay").textContent = sched.liveDaysRemaining !== null
         ? `${sched.liveDaysRemaining} days from today`
         : "Set pace > 0";
+
+      const schedSumPace = document.getElementById("schedSummaryPace");
+      if (schedSumPace) schedSumPace.textContent = paceLabel;
+      const schedSumFinish = document.getElementById("schedSummaryFinish");
+      if (schedSumFinish) {
+        schedSumFinish.textContent = sched.liveDaysRemaining !== null
+          ? `Projected finish: ${liveFinishStr} (${sched.liveDaysRemaining}d)`
+          : `Projected finish: ${liveFinishStr}`;
+      }
 
       // 2. Aggregate KPIs across phases
       let totalTasks = 0;
@@ -2780,6 +3361,7 @@
       sideNavEl.innerHTML = `
         <a href="#overview"><span>Overview &amp; KPIs</span></a>
         <a href="#how-to-work"><span>Agent Workflow</span></a>
+        <a href="#architecture-map"><span>Architecture &amp; Concepts</span><span class="pct">7L · 8P</span></a>
         <a href="#roadmap"><span>Phases Table</span></a>
         <a href="#scoreboard"><span>Framework Scoreboard</span><span class="pct">${fwStats.agentMastered + fwStats.toolsIntegrated}/${fwStats.totalItems}</span></a>
         <a href="#free-stack"><span>$0 Free Stack</span></a>
@@ -3126,11 +3708,765 @@
       });
     }
 
+    /*************************************************************************
+     * INTERACTIVE ARCHITECTURE & CONCEPTS EXPLORER (100% OFFLINE)
+     *************************************************************************/
+    const ARCH_LAYERS = [
+      {
+        id: "L1",
+        num: "Layer 1",
+        title: "Clients & Interfaces",
+        phasesLabel: "Phases 4, 10, 15",
+        colorVar: "var(--accent-primary)",
+        bgVar: "var(--accent-soft)",
+        flowOut: "HTTPS / SSE / WebSocket / MCP calls",
+        nodes: [
+          {
+            id: "ui",
+            name: "Web UI (AG-UI / Vercel AI SDK)",
+            shortSub: "Live tool-call streaming & HITL approval",
+            what: "An event-driven frontend protocol and TypeScript UI that streams tokens, tool calls, state diffs, and human-in-the-loop approval prompts in real time.",
+            why: "Without structured streaming and interrupt hooks, users stare at a blank spinner for 30 seconds and cannot safely approve high-risk actions before they execute.",
+            realUse: "Enterprise support or analyst dashboards where users watch the agent search docs, inspect citations, and click Approve/Reject on external writes.",
+            tools: ["AG-UI", "Vercel AI SDK", "CopilotKit", "Chainlit", "TypeScript"],
+            phases: ["P4", "P15"],
+            flow: ["User Prompt", "SSE / AG-UI Stream", "Live Tool Calls", "HITL Approve / Reject", "Resume State"]
+          },
+          {
+            id: "voice",
+            name: "Voice Agent (Pipecat / Whisper / TTS)",
+            shortSub: "Real-time audio pipeline with barge-in",
+            what: "A low-latency local speech pipeline combining Voice Activity Detection (VAD), Speech-to-Text, LLM reasoning, and streaming Text-to-Speech.",
+            why: "Standard request/response HTTP adds 3–5 seconds of awkward silence and talks over the user instead of stopping when interrupted (barge-in).",
+            realUse: "Hands-free field service assistants, inbound customer support triage, or live voice copilots running on private local hardware.",
+            tools: ["Pipecat", "faster-whisper", "Silero VAD", "Kokoro / Piper TTS"],
+            phases: ["P10"],
+            flow: ["Mic Audio", "VAD + Barge-In", "Whisper STT", "Streaming LLM", "Local TTS Audio"]
+          },
+          {
+            id: "browser",
+            name: "Browser Agent (Playwright MCP)",
+            shortSub: "Accessibility-tree web automation",
+            what: "An autonomous web-navigation agent that reads structured DOM/accessibility snapshots and executes guarded browser actions via Playwright MCP.",
+            why: "Raw screenshot clicking is brittle and vulnerable to hidden prompt injections embedded inside untrusted web pages.",
+            realUse: "Automating legacy SaaS portals without APIs, QA form testing, and structured data extraction with strict domain allowlists.",
+            tools: ["Playwright MCP", "Accessibility Tree", "Domain Allowlist"],
+            phases: ["P10"],
+            flow: ["Target URL", "Allowlist Check", "A11y Tree Snapshot", "Guarded Click / Fill", "Verified Output"]
+          },
+          {
+            id: "ide",
+            name: "Coding Agent / IDE (MCP Client)",
+            shortSub: "Repo-aware assistant connected via MCP",
+            what: "Your IDE or CLI coding agent acting as an MCP client that discovers repo tools, phase specs, and platform capabilities directly.",
+            why: "Copy-pasting context manually between docs, terminals, and editors slows iteration and causes the agent to drift from project specs.",
+            realUse: "Spec-driven development where the coding agent fetches specs, runs checkers, and queries internal knowledge bases over MCP.",
+            tools: ["MCP Client", "Claude Code / Cursor", "make mcp"],
+            phases: ["P0", "P4", "P9"],
+            flow: ["Load Phase Spec", "Discover MCP Tools", "Generate Patch", "Run Locked Checker", "Review Diff"]
+          }
+        ]
+      },
+      {
+        id: "L2",
+        num: "Layer 2",
+        title: "Edge, Auth & Backpressure",
+        phasesLabel: "Phases 6, 11, 14",
+        colorVar: "var(--danger)",
+        bgVar: "var(--danger-bg)",
+        flowOut: "Verified JWT + tenant context + PII-redacted payload",
+        nodes: [
+          {
+            id: "edge",
+            name: "Cloudflare Tunnel / k3s Ingress",
+            shortSub: "Zero-trust TLS edge & public routing",
+            what: "The network entry point that terminates TLS and routes external traffic safely into your Kubernetes cluster or local machine without exposing raw ports.",
+            why: "Exposing local dev servers or raw container ports directly to the internet leaks unencrypted traffic and invites automated scanning/abuse.",
+            realUse: "Delivering a secure HTTPS demo URL for a customer POC on Oracle Always Free k3s or your local Mac with zero firewall headaches.",
+            tools: ["Cloudflare Tunnel", "k3s Traefik Ingress", "TLS"],
+            phases: ["P14", "P15"],
+            flow: ["Client HTTPS", "Cloudflare Edge / TLS", "k3s Ingress Route", "Auth Middleware"]
+          },
+          {
+            id: "auth",
+            name: "Keycloak OIDC / RBAC / OBO",
+            shortSub: "Identity, tenant JWT & scoped delegation",
+            what: "Enterprise identity and access control issuing signed JWTs with tenant/role claims and On-Behalf-Of (OBO) scoped tokens for agent tool calls.",
+            why: "Without per-user identity propagation, an agent runs with a superuser key and leaks confidential documents across tenants (confused deputy attack).",
+            realUse: "Ensuring an HR agent only retrieves documents the logged-in employee is authorized to read and cannot execute admin actions.",
+            tools: ["Keycloak", "OIDC / JWT", "RBAC", "OBO Scopes"],
+            phases: ["P4", "P6"],
+            flow: ["User Login", "Keycloak JWT", "Extract Tenant + Roles", "Mint Scoped OBO Token"]
+          },
+          {
+            id: "backpressure",
+            name: "Redis Rate Limiter & 429 Load Shedding",
+            shortSub: "Bounded queues, circuit breakers & retries",
+            what: "Traffic control that enforces per-tenant token/request budgets, caps in-flight work with bounded queues, and fails fast with 429/503 + Retry-After.",
+            why: "Traffic bursts or slow upstream LLM APIs exhaust worker memory, pile up unbounded queues, and crash the entire platform for every tenant.",
+            realUse: "Surviving free-tier 429 storms or enterprise Monday-morning spikes gracefully without dropping healthy tenants.",
+            tools: ["Redis Token Bucket", "Bounded Queues", "Circuit Breaker", "429 Retry-After"],
+            phases: ["P6"],
+            flow: ["Incoming Request", "Redis Budget Check", "Queue Full? -> 429", "Admit to Worker"]
+          },
+          {
+            id: "privacy",
+            name: "Presidio PII & Guardrails",
+            shortSub: "Redaction, data residency & injection defense",
+            what: "An inline inspection layer that detects/pseudonymizes PII (emails, SSNs, keys), enforces local_only routing, and blocks prompt injection or policy violations.",
+            why: "Sending raw customer PII to third-party free-tier LLMs violates privacy rules and lets providers train on sensitive data; unguarded outputs leak secrets.",
+            realUse: "Healthcare, fintech, and enterprise deployments requiring GDPR/HIPAA redaction, right-to-delete, and zero-leakage guarantees.",
+            tools: ["Microsoft Presidio", "NeMo / Custom Guardrails", "local_only Flag"],
+            phases: ["P1", "P11"],
+            flow: ["Raw Input", "Presidio PII Redact", "Injection & Policy Check", "Route Local vs Cloud", "Output Filter"]
+          }
+        ]
+      },
+      {
+        id: "L3",
+        num: "Layer 3",
+        title: "Durable Execution & Agent Products",
+        phasesLabel: "Phases 1, 2, 3, 7, 9",
+        colorVar: "var(--purple)",
+        bgVar: "var(--purple-bg)",
+        flowOut: "Scoped tool invocations, model requests & state updates",
+        nodes: [
+          {
+            id: "temporal",
+            name: "Temporal Workflows",
+            shortSub: "Crash-proof retries, signals & versioning",
+            what: "A durable execution engine that persists every workflow step as an event history so long-running agents survive SIGKILL, restarts, and human wait times.",
+            why: "In-memory Python loops lose all progress on a pod restart, duplicate side effects (double emails/charges), and hang when waiting hours for human approval.",
+            realUse: "Multi-hour research, document ingestion, or approval workflows that must resume cleanly after crashes with idempotency keys.",
+            tools: ["Temporal", "Idempotency Keys", "Signals / HITL", "Workflow Versioning"],
+            phases: ["P7"],
+            flow: ["Start Workflow", "Persist Event History", "Run Idempotent Activity", "Wait for HITL Signal", "Crash? Replay Safely"]
+          },
+          {
+            id: "prod_a",
+            name: "Product A: Enterprise Knowledge Agent",
+            shortSub: "Smart RAG, ACLs, citations & memory",
+            what: "Your flagship multi-tenant Q&A and triage agent that combines hybrid RAG, reranking, strict ACL enforcement, grounded citations, and user memory.",
+            why: "Naive RAG hallucinates, misses keyword matches, and leaks other teams' documents when permissions aren't enforced at retrieval time.",
+            realUse: "Internal engineering wiki assistant, customer support copilot, or legal/policy research assistant with verifiable citations.",
+            tools: ["LangGraph", "LlamaIndex", "Pydantic AI", "Corrective RAG"],
+            phases: ["P2", "P3", "P5", "P6"],
+            flow: ["Rewrite Query", "ACL Hybrid Search", "Cross-Encoder Rerank", "Grounded Answer + Citations"]
+          },
+          {
+            id: "prod_b",
+            name: "Product B: Software Factory & Swarms",
+            shortSub: "Spec -> Planner -> Parallel Coders -> PR",
+            what: "A multi-agent coding pipeline that turns a spec into a task graph, dispatches parallel coder agents, runs deterministic test gates, and opens a verified PR.",
+            why: "A single monolithic prompt loses coherence on multi-file changes and cannot safely parallelize independent tasks without merge conflicts.",
+            realUse: "Automated bug triage, migration factories, and multi-agent code review/generation pipelines in enterprise engineering orgs.",
+            tools: ["LangGraph", "CrewAI", "OpenHands", "Claude Agent SDK", "Git Worktrees"],
+            phases: ["P8", "P9"],
+            flow: ["Spec Doc", "Planner Splits Tasks", "Parallel Coder Swarm", "Deterministic Test Gate", "Merge & Open PR"]
+          },
+          {
+            id: "sandbox",
+            name: "No-Network Sandboxes",
+            shortSub: "Isolated git worktrees & locked containers",
+            what: "Ephemeral Docker containers with `--network=none`, read-only mounts, no host credentials, and isolated git worktrees where agents execute untrusted code.",
+            why: "Letting an LLM run shell commands directly on your host machine risks deleting files, exfiltrating `.env` secrets, or installing malware.",
+            realUse: "Safe execution of AI-generated code, unit tests, and data-analysis scripts in CI and multi-tenant coding platforms.",
+            tools: ["Docker --network=none", "Git Worktrees", "E2B / Daytona"],
+            phases: ["P9", "P11"],
+            flow: ["Create Git Worktree", "Spawn No-Net Container", "Run Agent Code + Tests", "Extract Diff", "Destroy Container"]
+          }
+        ]
+      },
+      {
+        id: "L4",
+        num: "Layer 4",
+        title: "Protocols & Tooling",
+        phasesLabel: "Phases 0, 4",
+        colorVar: "var(--cyan)",
+        bgVar: "var(--cyan-bg)",
+        flowOut: "Standardized tool calls, inter-agent tasks & skill loads",
+        nodes: [
+          {
+            id: "mcp",
+            name: "MCP Servers (OAuth & Hash Pinning)",
+            shortSub: "USB-C standard for agent tools & resources",
+            what: "Model Context Protocol servers exposing tools, resources, and prompts over streamable HTTP with OAuth 2.1 scopes and tool-descriptor hash pinning.",
+            why: "Custom per-framework tool wrappers create N×M glue code, and unpinned remote tool descriptions enable silent 'rug-pull' prompt injections.",
+            realUse: "Exposing your Knowledge Agent, Jira, Slack, or Postgres search once so any MCP-compatible agent or IDE can securely consume it.",
+            tools: ["MCP Python SDK / FastMCP", "Streamable HTTP", "OAuth 2.1", "SHA-256 Hash Pinning"],
+            phases: ["P0", "P4"],
+            flow: ["Discover Tools", "Verify Descriptor Hash", "Check OAuth Scope", "Execute Tool", "Return Structured Result"]
+          },
+          {
+            id: "a2a",
+            name: "A2A Agent Cards & Delegation",
+            shortSub: "Cross-framework agent discovery & handoff",
+            what: "The Agent-to-Agent (A2A) protocol using JSON Agent Cards so independent agents built in different frameworks can discover and delegate tasks to each other.",
+            why: "Large organizations run heterogeneous agent stacks (LangGraph, Google ADK, Bedrock, etc.) that cannot talk if they share no standard task contract.",
+            realUse: "A sales triage agent built in Google ADK delegating a technical lookup to your LangGraph Knowledge Agent over HTTP.",
+            tools: ["A2A Protocol", "Agent Card JSON", "Google ADK", "Task Lifecycle API"],
+            phases: ["P4", "P8"],
+            flow: ["Fetch /.well-known/agent.json", "Negotiate Capabilities", "Send Delegated Task", "Stream Task Artifact"]
+          },
+          {
+            id: "skills",
+            name: "Agent Skills",
+            shortSub: "Reusable, on-demand domain playbooks",
+            what: "Modular markdown playbooks + helper scripts loaded on demand only when a task matches, keeping the base system prompt lean.",
+            why: "Stuffing every SOP and edge-case rule into the system prompt blows up token costs, degrades attention, and breaks prompt-cache prefixes.",
+            realUse: "Packaging team runbooks (PR review, incident triage, SQL audit) as portable skills shared across coding and ops agents.",
+            tools: ["SKILL.md Spec", "Progressive Disclosure", "Prompt Caching"],
+            phases: ["P1", "P4"],
+            flow: ["Match Task Intent", "Load SKILL.md On Demand", "Follow Playbook Steps", "Keep Base Prompt Lean"]
+          }
+        ]
+      },
+      {
+        id: "L5",
+        num: "Layer 5",
+        title: "Zero-Cost Model Gateway & Serving",
+        phasesLabel: "Phases 0, 6, 13",
+        colorVar: "var(--warning)",
+        bgVar: "var(--warning-bg)",
+        flowOut: "Data-classified routing (private -> local, synthetic -> cloud)",
+        nodes: [
+          {
+            id: "litellm",
+            name: "LiteLLM Proxy",
+            shortSub: "Unified API, budgets, fallbacks & cache",
+            what: "A single OpenAI-compatible model gateway that enforces virtual dollar/token budgets, semantic caching, data-classification routing, and automatic 429 fallbacks.",
+            why: "Hardcoding provider SDKs inside agent code causes outages on 429 rate limits, runaway bills, and accidental leaks of private data to cloud APIs.",
+            realUse: "Enterprise AI gateway decoupling application teams from model vendors while enforcing cost caps and compliance routing.",
+            tools: ["LiteLLM Proxy (Pinned)", "Fallback Router", "Virtual Budgets", "Semantic Cache"],
+            phases: ["P0", "P6"],
+            flow: ["Agent LLM Call", "Check Cache & Budget", "sensitive=True? -> Local", "429? -> Next Free Rung"]
+          },
+          {
+            id: "local_llm",
+            name: "Local Ollama / MLX (Private Rung)",
+            shortSub: "Zero-cost, offline private inference & LoRA",
+            what: "Local model serving on Apple Silicon Metal (Ollama / MLX) and free-GPU vLLM/Unsloth LoRA serving for embeddings, rerankers, and all sensitive/private data.",
+            why: "Free cloud tiers can train on your prompts and enforce tight RPM limits; local models give unlimited, private, zero-cost dev loops.",
+            realUse: "Air-gapped VPC deployments, PII-heavy workloads, local embeddings/reranking, and fine-tuned small specialist models.",
+            tools: ["Ollama", "MLX / llama.cpp", "vLLM", "Unsloth LoRA", "nomic-embed"],
+            phases: ["P0", "P13"],
+            flow: ["Private Request", "Metal GPU / vLLM", "4-bit / LoRA Weights", "Zero-Data-Leak Response"]
+          },
+          {
+            id: "cloud_llm",
+            name: "Free Cloud Ladder (Synthetic Rung)",
+            shortSub: "Gemini -> Groq -> OpenRouter -> Mistral",
+            what: "An ordered fallback chain of free-tier cloud LLMs reserved strictly for synthetic or public data when stronger reasoning or faster throughput is needed.",
+            why: "Relying on a single free provider hits daily caps quickly; rotating across a ladder keeps coding agents and eval judges running at $0.",
+            realUse: "Multi-provider resilience testing—real 429s and Retry-After headers act as a free production chaos lab.",
+            tools: ["Gemini Free", "Groq Free", "OpenRouter :free", "Mistral Free"],
+            phases: ["P0", "P6"],
+            flow: ["Synthetic Prompt", "Rung 1: Gemini", "429 -> Rung 2: Groq", "429 -> OpenRouter / Mistral"]
+          }
+        ]
+      },
+      {
+        id: "L6",
+        num: "Layer 6",
+        title: "Data, Vectors & Memory",
+        phasesLabel: "Phases 3, 5, 6",
+        colorVar: "var(--success)",
+        bgVar: "var(--success-bg)",
+        flowOut: "ACL-filtered chunks, checkpoints, queues & persistent memory",
+        nodes: [
+          {
+            id: "postgres",
+            name: "Postgres + pgvector (HNSW, BM25, RLS)",
+            shortSub: "Hybrid search, Row-Level Security & outbox",
+            what: "Your single source of truth storing relational metadata, pgvector HNSW embeddings, full-text BM25 indexes, LangGraph checkpoints, and Row-Level Security policies.",
+            why: "Splitting vectors and permissions across disconnected databases causes stale ACLs, data drift, and cross-tenant leaks.",
+            realUse: "Production hybrid RAG combining semantic + keyword search (RRF) with database-enforced tenant isolation and transactional outbox.",
+            tools: ["PostgreSQL", "pgvector HNSW", "BM25 + RRF", "Row-Level Security"],
+            phases: ["P3", "P6"],
+            flow: ["Set tenant_id (RLS)", "HNSW Vector + BM25", "Reciprocal Rank Fusion", "Authorized Top-K Chunks"]
+          },
+          {
+            id: "redis",
+            name: "Redis (Rate Limits, Queues, Cache)",
+            shortSub: "Sub-ms state for backpressure & caching",
+            what: "An in-memory data store powering sliding-window rate limiters, bounded ingestion queues, and semantic LLM response caching.",
+            why: "Hitting Postgres for every token-bucket tick or duplicate prompt slows the critical path and increases LLM latency/quota burn.",
+            realUse: "Cutting repeated FAQ LLM calls by 40%+ with semantic caching while protecting workers from burst traffic.",
+            tools: ["Redis", "Upstash Free", "Token Bucket", "Semantic Cache"],
+            phases: ["P3", "P6"],
+            flow: ["Check Cache / Quota", "Hit -> Instant Return", "Miss -> Enqueue / Forward", "Store TTL Result"]
+          },
+          {
+            id: "memory",
+            name: "Long-Term Memory (LangMem / Letta / Mem0 / Zep)",
+            shortSub: "Episodic, semantic & procedural user memory",
+            what: "Structured cross-session memory that extracts user preferences, facts, and past episodes—with provenance, decay, and GDPR right-to-delete.",
+            why: "Without curated long-term memory, agents forget user context every session—or worse, accumulate stale, hallucinated facts that poison future answers.",
+            realUse: "Personalized enterprise assistants that remember team conventions and prior tickets while supporting instant memory wipe on user request.",
+            tools: ["LangMem", "Letta (MemGPT)", "Mem0", "Zep"],
+            phases: ["P5", "P11"],
+            flow: ["Conversation Turn", "Extract Facts / Episodes", "Dedupe & Store", "Recall Relevant Memory", "Delete on Request"]
+          }
+        ]
+      },
+      {
+        id: "L7",
+        num: "Layer 7",
+        title: "Observability, Evals & CI/CD",
+        phasesLabel: "Phases 0, 2, 11, 12, 14",
+        colorVar: "var(--accent-secondary)",
+        bgVar: "var(--accent-soft)",
+        flowOut: null,
+        nodes: [
+          {
+            id: "otel",
+            name: "OpenTelemetry -> Phoenix / Langfuse",
+            shortSub: "End-to-end traces, latency, tokens & cost",
+            what: "Vendor-neutral OpenTelemetry tracing that captures every prompt, retrieved chunk, tool call, latency spike, and token count in self-hosted Phoenix or Langfuse.",
+            why: "Agents fail silently in multi-step chains; without full trace visibility you are guessing blind when accuracy drops or latency spikes.",
+            realUse: "Root-causing production regressions, inspecting retrieved RAG chunks, and turning bad traces directly into regression eval datasets.",
+            tools: ["OpenTelemetry", "Arize Phoenix", "Langfuse", "Grafana / Prometheus"],
+            phases: ["P0", "P2", "P14"],
+            flow: ["Emit OTel Spans", "Collect Traces + Costs", "Inspect Failed Runs", "Export to Eval Dataset"]
+          },
+          {
+            id: "evals",
+            name: "Evals & DSPy (pass@k & pass^k)",
+            shortSub: "Golden datasets, calibrated judges & tuning",
+            what: "Automated evaluation suites measuring retrieval recall, groundedness, safety, and multi-trial reliability (pass@k vs pass^k), plus DSPy prompt optimization.",
+            why: "'Vibes-based' prompt tweaking hides regressions: a prompt that works 1/3 times (pass@3) fails 96% of the time in production reliability (pass^3).",
+            realUse: "Blocking bad prompt/model changes before deploy and systematically optimizing prompts against labeled error buckets.",
+            tools: ["Ragas", "DeepEval", "promptfoo", "DSPy", "pass@k / pass^k"],
+            phases: ["P3", "P11", "P12"],
+            flow: ["Golden Set + Traces", "Run Agent k Trials", "Judge + pass^k Score", "DSPy Optimize", "Gate PR"]
+          },
+          {
+            id: "cicd",
+            name: "GitHub Actions CI + Helm/Terraform Canary",
+            shortSub: "Locked checks, eval gates & safe rollouts",
+            what: "Automated CI/CD pipelines that verify locked checkers, run eval gates, build multi-arch containers, and deploy via Helm/Terraform with canary rollbacks.",
+            why: "Manual deploys and unverified prompts cause midnight outages; unlocked test suites let coding agents weaken tests instead of fixing bugs.",
+            realUse: "Zero-downtime enterprise deployments on k3s/Kubernetes with KEDA autoscaling, SLO alerts, and instant rollback on eval/error spikes.",
+            tools: ["GitHub Actions", "GHCR", "Helm", "Terraform / OpenTofu", "KEDA"],
+            phases: ["P0", "P12", "P14"],
+            flow: ["PR Push", "Verify Locked Checks", "Run CI Eval Gate", "Build & Helm Canary", "Auto-Rollback on SLO"]
+          }
+        ]
+      }
+    ];
+
+    const CONCEPT_PILLARS = [
+      {
+        id: "pil_1",
+        num: "Pillar 1",
+        group: "foundations",
+        title: "Agent Fundamentals & Harness Engineering",
+        summary: "Raw LLM loops, structured outputs, tool calling, parallel tools, step/token/dollar budgets, context compaction, prompt-cache prefix stability, and permission rules.",
+        phases: ["P0", "P1"],
+        nodes: ["ide", "litellm", "skills", "otel"]
+      },
+      {
+        id: "pil_2",
+        num: "Pillar 2",
+        group: "foundations",
+        title: "Frameworks & Ecosystem Fluency",
+        summary: "LangChain v1, LangGraph, Pydantic AI, LlamaIndex, Haystack, OpenAI Agents SDK, Google ADK, Claude Agent SDK, MS Agent Framework, Strands, smolagents, CrewAI, Mastra/Vercel AI SDK, OpenHands — plus knowing when to pick which.",
+        phases: ["P2", "P3", "P8", "P9"],
+        nodes: ["prod_a", "prod_b", "ui", "a2a"]
+      },
+      {
+        id: "pil_3",
+        num: "Pillar 3",
+        group: "data-proto",
+        title: "Smart RAG, Vectors & Memory",
+        summary: "Document parsing, chunking experiments, local embeddings + migrations, pgvector HNSW + BM25 hybrid search, RRF, cross-encoder reranking, ACL-filtered retrieval, corrective/self-RAG, and short/long-term agent memory & deletion.",
+        phases: ["P3", "P5"],
+        nodes: ["prod_a", "postgres", "memory", "redis"]
+      },
+      {
+        id: "pil_4",
+        num: "Pillar 4",
+        group: "data-proto",
+        title: "Modern Protocols & Multimodal Interfaces",
+        summary: "MCP (streamable HTTP, OAuth 2.1, tool-descriptor hash pinning), A2A agent discovery/delegation, Agent Skills, AG-UI streaming frontends, browser automation agents, and real-time local voice agents (STT -> LLM -> TTS + barge-in).",
+        phases: ["P0", "P4", "P10"],
+        nodes: ["ui", "voice", "browser", "ide", "mcp", "a2a", "skills"]
+      },
+      {
+        id: "pil_5",
+        num: "Pillar 5",
+        group: "prod",
+        title: "Multi-Agent Systems, Swarms & Software Factory",
+        summary: "Supervisor, swarm/handoffs, critic/debate, map-reduce, spec-driven development, parallel coding agents in isolated sandboxes/worktrees, merge coordination, deterministic verification gates, and measuring when multi-agent loses.",
+        phases: ["P9"],
+        nodes: ["prod_b", "sandbox", "ide"]
+      },
+      {
+        id: "pil_6",
+        num: "Pillar 6",
+        group: "prod",
+        title: "Production Systems & Durability",
+        summary: "OIDC/JWT auth (Keycloak), RBAC, Postgres Row-Level Security, OBO agent tokens, Redis rate limiting, bounded queues, 429/503 load shedding, circuit breakers, semantic caching, transactional outbox, Temporal durable workflows, and SIGKILL chaos testing.",
+        phases: ["P6", "P7"],
+        nodes: ["auth", "backpressure", "temporal", "litellm", "postgres", "redis"]
+      },
+      {
+        id: "pil_7",
+        num: "Pillar 7",
+        group: "ops",
+        title: "Security, Privacy & Evals (LLMOps)",
+        summary: "Threat modeling (lethal trifecta, STRIDE), architectural prompt-injection defenses, red-teaming (promptfoo, garak), Presidio PII redaction, local_only residency, right-to-delete, guardrails, trace error analysis, pass@k vs pass^k, CI eval gates, and DSPy.",
+        phases: ["P1", "P11", "P12"],
+        nodes: ["privacy", "sandbox", "mcp", "otel", "evals", "cicd"]
+      },
+      {
+        id: "pil_8",
+        num: "Pillar 8",
+        group: "ops",
+        title: "Serving, Deployment & FDE Delivery",
+        summary: "Local serving (Ollama/llama.cpp/MLX), vLLM on free GPUs, Unsloth LoRA fine-tuning, multi-arch containers, Kubernetes (kind + Oracle Free k3s), Helm, Terraform/OpenTofu, KEDA autoscaling, canary deploys & rollbacks, SLOs/runbooks, and FDE capstone.",
+        phases: ["P13", "P14", "P15"],
+        nodes: ["edge", "local_llm", "cloud_llm", "otel", "cicd", "ui"]
+      }
+    ];
+
+    const LANG_ECOSYSTEM = [
+      {
+        name: "LangChain v1",
+        vendor: "LangChain Inc.",
+        isAlt: false,
+        what: "Modular building blocks & middleware (`create_agent`, tools, retrievers, structured outputs) for assembling standard LLM apps quickly.",
+        analogy: "Standard LEGO kit & wiring harness",
+        usedFor: "Fast prototypes, middleware (PII, fallbacks, tool limits), and standard single-agent apps.",
+        phase: "P2"
+      },
+      {
+        name: "LangGraph",
+        vendor: "LangChain Inc.",
+        isAlt: false,
+        what: "Low-level stateful graph runtime (`StateGraph`, reducers, Postgres checkpointing, `interrupt()` HITL, time-travel, map-reduce).",
+        analogy: "Deterministic state machine / subway map",
+        usedFor: "Production agents needing cyclic control flow, human approval pauses, and multi-agent coordination.",
+        phase: "P2"
+      },
+      {
+        name: "LangGraph Platform",
+        vendor: "LangChain Inc.",
+        isAlt: false,
+        what: "Managed hosting, API server, background workers, and Studio UI for deploying LangGraph graphs at scale (optional/commercial).",
+        analogy: "Managed cloud PaaS (like Heroku/Vercel for graphs)",
+        usedFor: "Teams wanting hosted LangGraph APIs + persistence without self-hosting FastAPI/Temporal/k3s.",
+        phase: "P2"
+      },
+      {
+        name: "LangSmith",
+        vendor: "LangChain Inc.",
+        isAlt: false,
+        what: "Cloud observability, trace viewer, evaluation datasets, prompt hub, and human annotation queues (free dev tier).",
+        analogy: "Datadog + QA lab for LLM traces",
+        usedFor: "Debugging multi-step agent runs, running side-by-side prompt experiments, and reviewing outputs.",
+        phase: "P2"
+      },
+      {
+        name: "LangMem",
+        vendor: "LangChain Inc.",
+        isAlt: false,
+        what: "Long-term memory SDK that extracts, consolidates, and retrieves semantic, episodic, and procedural memories across sessions.",
+        analogy: "Structured notebook the agent updates after chats",
+        usedFor: "Remembering user preferences, learned procedures, and past facts across conversations.",
+        phase: "P5"
+      },
+      {
+        name: "Langfuse",
+        vendor: "Open-Source Alt (Not LangChain)",
+        isAlt: true,
+        what: "Independent, MIT-licensed open-source LLM observability, OTel trace collector, prompt management, and eval platform.",
+        analogy: "Self-hosted open-source alternative to LangSmith",
+        usedFor: "100% private, unlimited self-hosted tracing and evals with zero vendor lock-in ($0 via Docker).",
+        phase: "P2"
+      }
+    ];
+
+    // Flatten architecture nodes for prev/next navigation and lookup
+    const ARCH_NODES_FLAT = [];
+    ARCH_LAYERS.forEach((layer) => {
+      layer.nodes.forEach((node) => {
+        ARCH_NODES_FLAT.push({ ...node, layerId: layer.id, layerNum: layer.num, layerTitle: layer.title, layerColor: layer.colorVar, layerBg: layer.bgVar });
+      });
+    });
+
+    let selectedArchNodeId = ARCH_NODES_FLAT[0].id;
+    let activePillarGroup = "all";
+    let highlightedPillarId = null;
+
+    window.jumpToPhase = function (phaseId) {
+      const filterEl = document.getElementById("phaseFilterSelect");
+      if (filterEl && filterEl.value !== "all") {
+        filterEl.value = "all";
+        refreshAll();
+      }
+      window.openPhase(phaseId);
+      const card = document.getElementById(`phase_card_${phaseId}`);
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+        card.classList.remove("phase-flash");
+        void card.offsetWidth;
+        card.classList.add("phase-flash");
+      }
+    };
+
+    window.selectArchNode = function (nodeId) {
+      selectedArchNodeId = nodeId;
+      renderArchitectureDiagram();
+      renderArchitectureInspector();
+    };
+
+    window.stepArchNode = function (delta) {
+      const idx = ARCH_NODES_FLAT.findIndex((n) => n.id === selectedArchNodeId);
+      const nextIdx = (idx + delta + ARCH_NODES_FLAT.length) % ARCH_NODES_FLAT.length;
+      window.selectArchNode(ARCH_NODES_FLAT[nextIdx].id);
+    };
+
+    window.togglePillarHighlight = function (pillarId) {
+      highlightedPillarId = highlightedPillarId === pillarId ? null : pillarId;
+      if (highlightedPillarId) {
+        const pil = CONCEPT_PILLARS.find((p) => p.id === highlightedPillarId);
+        if (pil && pil.nodes && pil.nodes.length > 0 && !pil.nodes.includes(selectedArchNodeId)) {
+          selectedArchNodeId = pil.nodes[0];
+        }
+      }
+      renderArchitectureDiagram();
+      renderArchitectureInspector();
+      renderPillarsGlossary();
+    };
+
+    function renderArchitectureDiagram() {
+      const stackEl = document.getElementById("archDiagramStack");
+      if (!stackEl) return;
+
+      const activePillar = highlightedPillarId ? CONCEPT_PILLARS.find((p) => p.id === highlightedPillarId) : null;
+      const matchSet = activePillar ? new Set(activePillar.nodes) : null;
+
+      stackEl.innerHTML = ARCH_LAYERS.map((layer) => {
+        const nodesHtml = layer.nodes.map((node) => {
+          const isSelected = node.id === selectedArchNodeId;
+          const isMatch = matchSet ? matchSet.has(node.id) : false;
+          const isDimmed = matchSet ? !isMatch : false;
+          const cls = [
+            "arch-node",
+            isSelected ? "selected" : "",
+            isMatch ? "pillar-match" : "",
+            isDimmed ? "pillar-dimmed" : ""
+          ].filter(Boolean).join(" ");
+
+          return `
+            <button type="button" class="${cls}" data-node-id="${node.id}" aria-pressed="${isSelected ? "true" : "false"}" onclick="selectArchNode('${node.id}')">
+              <span class="arch-node-name">${escapeHtml(node.name)}</span>
+              <span class="arch-node-sub">${escapeHtml(node.shortSub)}</span>
+            </button>
+          `;
+        }).join("");
+
+        const connectorHtml = layer.flowOut ? `
+          <div class="arch-flow-connector" aria-hidden="true">
+            <svg width="16" height="18" viewBox="0 0 16 18" fill="none">
+              <path d="M8 1V15M8 15L3.5 10.5M8 15L12.5 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="arch-flow-pill">${escapeHtml(layer.flowOut)}</span>
+          </div>
+        ` : "";
+
+        return `
+          <div class="arch-layer" style="--layer-color:${layer.colorVar}; --layer-bg:${layer.bgVar};">
+            <div class="arch-layer-header">
+              <div class="arch-layer-title-wrap">
+                <span class="arch-layer-num">${escapeHtml(layer.id)}</span>
+                <span class="arch-layer-title">${escapeHtml(layer.title)}</span>
+              </div>
+              <span class="arch-layer-phases">${escapeHtml(layer.phasesLabel)}</span>
+            </div>
+            <div class="arch-nodes-grid">
+              ${nodesHtml}
+            </div>
+          </div>
+          ${connectorHtml}
+        `;
+      }).join("");
+    }
+
+    function renderArchitectureInspector() {
+      const el = document.getElementById("archInspector");
+      if (!el) return;
+
+      const idx = ARCH_NODES_FLAT.findIndex((n) => n.id === selectedArchNodeId);
+      const node = ARCH_NODES_FLAT[idx >= 0 ? idx : 0];
+
+      const flowHtml = (node.flow || []).map((step, i) => `
+        <span class="arch-flow-step">${escapeHtml(step)}</span>
+        ${i < node.flow.length - 1 ? `<span class="arch-flow-arrow" aria-hidden="true">→</span>` : ""}
+      `).join("");
+
+      const toolsHtml = (node.tools || []).map((t) => `<span class="arch-tool-tag">${escapeHtml(t)}</span>`).join("");
+
+      const phaseBtnsHtml = (node.phases || []).map((pid) => {
+        const pObj = PHASES.find((p) => p.id === pid);
+        const label = pObj ? `Jump to ${pObj.code} ↓` : `Jump to ${pid} ↓`;
+        return `<button type="button" class="btn btn-sm btn-primary" onclick="jumpToPhase('${pid}')">${escapeHtml(label)}</button>`;
+      }).join("");
+
+      el.innerHTML = `
+        <div class="arch-inspector-top">
+          <span class="badge" style="background:${node.layerBg}; color:${node.layerColor};">${escapeHtml(node.layerNum)} · ${escapeHtml(node.layerTitle)}</span>
+          <div class="arch-inspector-nav">
+            <span class="arch-inspector-count">${idx + 1} / ${ARCH_NODES_FLAT.length}</span>
+            <button type="button" class="btn btn-sm" onclick="stepArchNode(-1)" title="Previous component" aria-label="Previous component">←</button>
+            <button type="button" class="btn btn-sm" onclick="stepArchNode(1)" title="Next component" aria-label="Next component">→</button>
+          </div>
+        </div>
+
+        <div class="arch-inspector-title">${escapeHtml(node.name)}</div>
+
+        <div class="arch-mini-flow-wrap">
+          <div class="arch-field-label">How It Works (Visual Flow)</div>
+          <div class="arch-mini-flow" role="list" aria-label="Step-by-step flow">
+            ${flowHtml}
+          </div>
+        </div>
+
+        <div>
+          <div class="arch-field-label">What It Is</div>
+          <p class="arch-field-body">${escapeHtml(node.what)}</p>
+        </div>
+
+        <div class="arch-field-callout">
+          <div class="arch-field-label" style="color:var(--warning); margin-bottom:3px;">Why It Matters · What Breaks Without It</div>
+          <div>${escapeHtml(node.why)}</div>
+        </div>
+
+        <div>
+          <div class="arch-field-label">Used For in Real Systems</div>
+          <p class="arch-field-body">${escapeHtml(node.realUse)}</p>
+        </div>
+
+        <div>
+          <div class="arch-field-label">Key Tools You Use</div>
+          <div class="arch-tools-row">${toolsHtml}</div>
+        </div>
+
+        <div>
+          <div class="arch-field-label">Built &amp; Proven In</div>
+          <div class="arch-phases-row">${phaseBtnsHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderPillarsGlossary() {
+      const grid = document.getElementById("pillarsGrid");
+      if (!grid) return;
+
+      const clearBtn = document.getElementById("clearPillarHighlightBtn");
+      const badgeEl = document.getElementById("pillarHighlightBadge");
+      const activePil = highlightedPillarId ? CONCEPT_PILLARS.find((p) => p.id === highlightedPillarId) : null;
+
+      if (clearBtn) clearBtn.style.display = activePil ? "inline-flex" : "none";
+      if (badgeEl) {
+        badgeEl.style.display = activePil ? "inline-flex" : "none";
+        if (activePil) badgeEl.textContent = `Highlighting ${activePil.num} (${activePil.nodes.length} components)`;
+      }
+
+      document.querySelectorAll("#pillarsFilterStrip .pillar-filter-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-pillar-group") === activePillarGroup);
+      });
+
+      const visible = activePillarGroup === "all"
+        ? CONCEPT_PILLARS
+        : CONCEPT_PILLARS.filter((p) => p.group === activePillarGroup);
+
+      grid.innerHTML = visible.map((pil) => {
+        const isHigh = highlightedPillarId === pil.id;
+        const phaseBtns = pil.phases.map((pid) => {
+          const pObj = PHASES.find((p) => p.id === pid);
+          const lbl = pObj ? pObj.id : pid;
+          return `<button type="button" class="btn btn-sm" onclick="jumpToPhase('${pid}')" title="Jump to ${pObj ? escapeHtml(pObj.code) : pid}">${escapeHtml(lbl)} ↓</button>`;
+        }).join("");
+
+        return `
+          <div class="pillar-card ${isHigh ? "highlighted" : ""}">
+            <div>
+              <div class="pillar-card-head">
+                <div class="pillar-title">${escapeHtml(pil.num)}: ${escapeHtml(pil.title)}</div>
+              </div>
+              <p class="pillar-desc" style="margin-top:5px;">${escapeHtml(pil.summary)}</p>
+            </div>
+            <div class="pillar-footer">
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">${phaseBtns}</div>
+              <button type="button" class="btn btn-sm ${isHigh ? "btn-primary" : ""}" onclick="togglePillarHighlight('${pil.id}')">
+                ${isHigh ? "✓ Highlighted" : "Highlight in Diagram"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLangEcosystem() {
+      const grid = document.getElementById("langEcosystemGrid");
+      if (!grid) return;
+
+      grid.innerHTML = LANG_ECOSYSTEM.map((item) => `
+        <div class="lang-eco-card ${item.isAlt ? "lang-oss-alt" : ""}">
+          <div class="lang-eco-head">
+            <span class="lang-eco-name">${escapeHtml(item.name)}</span>
+            <span class="badge ${item.isAlt ? "badge-success" : "badge-info"}">${escapeHtml(item.vendor)}</span>
+          </div>
+          <div class="lang-eco-row">
+            <span class="lang-eco-pill">What</span>
+            <span>${escapeHtml(item.what)}</span>
+          </div>
+          <div class="lang-eco-row">
+            <span class="lang-eco-pill">Analogy</span>
+            <span><strong>${escapeHtml(item.analogy)}</strong></span>
+          </div>
+          <div class="lang-eco-row">
+            <span class="lang-eco-pill">Used for</span>
+            <span>${escapeHtml(item.usedFor)}</span>
+          </div>
+          <div style="margin-top:auto; padding-top:4px; display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-sm" onclick="jumpToPhase('${item.phase}')">Built in ${escapeHtml(item.phase)} ↓</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function initArchitectureExplorer() {
+      renderArchitectureDiagram();
+      renderArchitectureInspector();
+      renderPillarsGlossary();
+      renderLangEcosystem();
+
+      document.querySelectorAll("#pillarsFilterStrip .pillar-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activePillarGroup = btn.getAttribute("data-pillar-group") || "all";
+          renderPillarsGlossary();
+        });
+      });
+
+      const clearBtn = document.getElementById("clearPillarHighlightBtn");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          highlightedPillarId = null;
+          renderArchitectureDiagram();
+          renderPillarsGlossary();
+        });
+      }
+    }
+
     // Boot
     (function init() {
       applyTheme(appState.theme || "dark");
       renderStaticChecklists();
       renderPhaseCards();
+      initArchitectureExplorer();
       initEventListeners();
       refreshAll();
     })();
