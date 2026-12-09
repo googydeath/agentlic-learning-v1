@@ -1,0 +1,70 @@
+# LiteLLM Zero-Cost Model Routing Config
+# Sensitive data MUST only use local/* models (enforced in agent_platform.gateway).
+
+model_list:
+  # Rung 0: Local Ollama (offline, unlimited, private)
+  - model_name: local/chat
+    litellm_params:
+      model: ollama_chat/gemma4:12b
+      api_base: os.environ/OLLAMA_API_BASE
+
+  - model_name: local/embed
+    litellm_params:
+      model: ollama/nomic-embed-text
+      api_base: os.environ/OLLAMA_API_BASE
+
+  # Rung 1: Google AI Studio free tier (synthetic/public data ONLY)
+  - model_name: free/gemini
+    litellm_params:
+      model: gemini/gemini-2.5-flash
+      api_key: os.environ/GEMINI_API_KEY
+
+  # Rung 2: Groq free tier (synthetic/public data ONLY)
+  - model_name: free/groq
+    litellm_params:
+      model: groq/llama-3.3-70b-versatile
+      api_key: os.environ/GROQ_API_KEY
+
+  # Rung 3: OpenRouter :free models (synthetic/public data ONLY)
+  - model_name: free/openrouter
+    litellm_params:
+      model: openrouter/meta-llama/llama-3.3-70b-instruct:free
+      api_key: os.environ/OPENROUTER_API_KEY
+
+  # Rung 4: GitHub Models free tier (synthetic/public data ONLY)
+  - model_name: free/github
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_base: https://models.inference.ai.azure.com
+      api_key: os.environ/GITHUB_TOKEN
+
+  # Logical aliases
+  - model_name: free/smart
+    litellm_params:
+      model: gemini/gemini-2.5-flash
+      api_key: os.environ/GEMINI_API_KEY
+
+  - model_name: free/fast
+    litellm_params:
+      model: groq/llama-3.3-70b-versatile
+      api_key: os.environ/GROQ_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  timeout: 45
+  fallbacks:
+    - {"free/smart": ["free/groq", "free/openrouter", "free/github", "local/chat"]}
+    - {"free/fast": ["free/gemini", "free/openrouter", "local/chat"]}
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false
+  cache: true
+  cache_params:
+    type: redis
+    host: redis
+    port: 6379
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
