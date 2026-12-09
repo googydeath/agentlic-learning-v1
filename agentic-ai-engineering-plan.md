@@ -9,6 +9,87 @@
 
 ---
 
+## End-to-End System Architecture (Start → Production)
+
+Every phase adds one production layer to the same `agent-platform/` system:
+
+```mermaid
+flowchart TB
+  subgraph Clients["1. Clients & Interfaces (Phases 4, 10, 15)"]
+    UI["Web UI (AG-UI / Vercel AI SDK)"]
+    Voice["Voice Agent (Pipecat / Whisper / TTS)"]
+    Browser["Browser Agent (Playwright MCP)"]
+    IDE["Coding Agent / IDE (MCP Client)"]
+  end
+
+  subgraph Edge["2. Edge, Auth & Backpressure (Phases 6, 11, 14)"]
+    CF["Cloudflare Tunnel / k3s Ingress"]
+    Auth["Keycloak OIDC + JWT + RBAC + OBO Scopes"]
+    BP["Rate Limiter (Redis) + Bounded Queue + 429 Load Shedding"]
+    Priv["Presidio PII Redaction + Input/Output Guardrails"]
+  end
+
+  subgraph Orchestration["3. Durable Execution & Agent Products (Phases 1, 2, 3, 7, 9)"]
+    Temp["Temporal Workflows (Idempotent Activities, Signals, Versioning)"]
+    ProdA["Product A: Enterprise Knowledge Agent\n(Smart RAG, ACLs, Citations, Memory)"]
+    ProdB["Product B: Software Factory\n(Spec -> Planner -> Parallel Coder Swarm -> Verify -> PR)"]
+    Sandbox["Isolated Git Worktree + No-Network Docker Sandboxes"]
+  end
+
+  subgraph Protocols["4. Protocols & Tooling (Phases 0, 4)"]
+    MCP["MCP Servers (OAuth 2.1, Tool Scopes, Hash Pinning)"]
+    A2A["A2A Agent Cards & Cross-Agent Delegation"]
+  end
+
+  subgraph Gateway["5. Zero-Cost Model Gateway & Serving (Phases 0, 6, 13)"]
+    Lite["LiteLLM Proxy (Pinned v1.113.0, Budgets, Fallbacks, Semantic Cache)"]
+    Local["Local Ollama / MLX (gemma4:12b, nomic-embed, LoRA — Private)"]
+    Cloud["Free Cloud Ladder (Gemini -> Groq -> OpenRouter -> Mistral — Synthetic Only)"]
+  end
+
+  subgraph Data["6. Data, Vectors & Memory (Phases 3, 5, 6)"]
+    PG["Postgres + pgvector (HNSW, BM25, Transactional Outbox, Row-Level Security)"]
+    Redis["Redis (Rate Limits, Queues, Semantic Cache)"]
+    Mem["Long-Term Memory (LangMem / Letta / Mem0 / Zep)"]
+  end
+
+  subgraph Ops["7. Observability, Evals & CI/CD (Phases 0, 2, 11, 12, 14)"]
+    Obs["OpenTelemetry -> Arize Phoenix / Langfuse / Grafana"]
+    Eval["Evals (Ragas, DeepEval, promptfoo, DSPy, pass@k & pass^k)"]
+    CI["GitHub Actions (Locked Checks, Eval Gate, Helm/Terraform Canary)"]
+  end
+
+  UI & Voice & Browser & IDE --> CF --> Auth --> BP --> Priv --> Temp
+  Temp --> ProdA & ProdB
+  ProdB --> Sandbox
+  ProdA & ProdB --> MCP & A2A
+  ProdA & ProdB --> Lite
+  Lite -- "sensitive=True" --> Local
+  Lite -- "synthetic fallback" --> Cloud
+  ProdA --> PG & Mem
+  BP & Lite --> Redis
+  Temp --> PG
+  Temp & Lite & ProdA & ProdB -. "OTel spans" .-> Obs
+  Obs -. "traces" .-> Eval --> CI
+```
+
+## Overall Concepts You Will Learn (Start to Finish)
+
+| Pillar | Core Concepts | Built & Proven In |
+|---|---|---|
+| **1. Agent Fundamentals & Harness Engineering** | Raw LLM loops, structured outputs, tool calling, parallel tools, step/token/dollar budgets, context compaction, prompt-cache prefix stability, permission rules | Phases 0, 1 |
+| **2. Frameworks & Ecosystem Fluency** | LangChain v1, LangGraph, Pydantic AI, LlamaIndex, Haystack, OpenAI Agents SDK, Google ADK, Claude Agent SDK, Microsoft Agent Framework, Strands, smolagents, CrewAI, Mastra/Vercel AI SDK, OpenHands — plus knowing *when to pick which* | Phases 2, 3, 8, 9 |
+| **3. Smart RAG, Vectors & Memory** | Document parsing, chunking experiments, local embeddings + migrations, pgvector HNSW + BM25 hybrid search, Reciprocal Rank Fusion, cross-encoder reranking, ACL-filtered retrieval, corrective/self-RAG, short/long-term agent memory & deletion | Phases 3, 5 |
+| **4. Modern Protocols & Multimodal Interfaces** | MCP (SDK v2, streamable HTTP, OAuth 2.1, tool-descriptor hash pinning), A2A agent discovery/delegation, Agent Skills, AG-UI streaming frontends, browser automation agents, real-time local voice agents (STT → LLM → TTS + barge-in) | Phases 0, 4, 10 |
+| **5. Multi-Agent Systems, Swarms & Software Factory** | Supervisor, swarm/handoffs, critic/debate, map-reduce, spec-driven development, parallel coding agents in isolated sandboxes/worktrees, merge coordination, deterministic verification gates, measuring when multi-agent loses | Phase 9 |
+| **6. Production Systems & Durability** | OIDC/JWT auth (Keycloak), RBAC, Postgres Row-Level Security, on-behalf-of agent tokens, Redis rate limiting, bounded queues, 429/503 load shedding, circuit breakers, semantic caching, transactional outbox, Temporal durable workflows, idempotency keys, workflow versioning, SIGKILL chaos testing | Phases 6, 7 |
+| **7. Security, Privacy & Evals (LLMOps)** | Threat modeling (lethal trifecta, STRIDE), prompt-injection defenses by architecture, red-teaming (promptfoo, garak), Presidio PII redaction/pseudonymization, `local_only` data residency, right-to-delete across all stores, guardrails, trace error analysis, calibrated LLM-as-judge, pass@k vs pass^k, CI eval gates, DSPy optimization | Phases 1, 11, 12 |
+| **8. Serving, Deployment & FDE Delivery** | Local serving (Ollama/llama.cpp/MLX), vLLM on free GPUs, Unsloth LoRA fine-tuning, multi-arch containers, Kubernetes (kind + Oracle Free k3s), Helm, Terraform/OpenTofu, KEDA autoscaling, canary deploys & rollbacks, SLOs/runbooks, customer discovery → VPC POC → shadow mode → exec readout | Phases 13, 14, 15 |
+
+---
+
+---
+
 ## Part 1 — The $0 strategy
 
 ### 1.1 Free LLM ladder (route everything through LiteLLM)
