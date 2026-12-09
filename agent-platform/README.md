@@ -1,6 +1,6 @@
 # Agent Platform (v3 — Zero-Cost, Agent-Driven)
 
-This is the executable workspace for [agentic-ai-engineering-plan-v3.md](../agentic-ai-engineering-plan-v3.md).
+This is the executable workspace for [agentic-ai-engineering-plan.md](../agentic-ai-engineering-plan.md).
 You **do not** have to hand-write the code — every phase has a machine-readable spec (`specs/phase-NN.md`), a prompt generator (`make prompt-pN`), a starter MCP server (`make mcp`), and an automated checker (`make check-pN`).
 
 ## Quickstart (Phase 0 — works 100% offline, $0)

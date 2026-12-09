@@ -1,11 +1,11 @@
-# Agentic AI Engineering — v3 Plan (all major frameworks & trends, $0 budget)
+# Agentic AI Engineering Plan (all major frameworks & trends, $0 budget)
 
-> **What changed from [v2](agentic-ai-engineering-plan-v2.md):**
-> 1. **Goal is now *mastery of the whole ecosystem*.** v2 had you go deep on 1–2 frameworks and skim the rest. v3 gives every major framework its own **mastery sprint**, placed in the phase where it naturally belongs (LlamaIndex in RAG, CrewAI in multi-agent, and so on).
-> 2. **$0 budget.** Every paid service is replaced with local open-source software or a free tier. Free-tier rate limits become a *training feature*: they force you to build real backpressure and fallback logic.
-> 3. **Trends v2 left out:** LlamaIndex, Haystack, Microsoft Agent Framework (AutoGen + Semantic Kernel), Strands, smolagents, Mastra/Vercel AI SDK (TypeScript), AG-UI, memory frameworks (Letta, Mem0, Zep), OpenHands, spec-driven development (spec-kit), browser/computer-use agents, voice agents, model serving and fine-tuning.
+> **Plan overview:**
+> 1. **Full ecosystem mastery:** Every major framework gets its own **mastery sprint**, placed in the phase where it naturally belongs (LlamaIndex in RAG, CrewAI in multi-agent, and so on).
+> 2. **$0 budget:** Every paid service is replaced with local open-source software or a free tier. Free-tier rate limits become a *training feature*: they force you to build real backpressure and fallback logic.
+> 3. **Production + FDE scope:** Covers RAG, auth/tenancy, privacy/PII, backpressure, durable execution, swarms & software factory, MCP/A2A/AG-UI, memory, browser/voice agents, guardrails, CI evals, serving/fine-tuning, free cloud deployment, and a full FDE capstone simulation.
 >
-> **Honest cost of "master everything":** ~420 hours (v2 was ~285). That's about **35 weeks at 12 h/week** or **70 days at 6 h/day**. Treat "mastery" as a checklist you can verify (below), not a feeling.
+> **Time budget:** ~420 hours — about **35 weeks at 12 h/week** or **70 days at 6 h/day**. Treat "mastery" as a checklist you can verify (below), not a feeling.
 
 ---
 
