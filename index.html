@@ -1670,6 +1670,89 @@
     .block-card.phase-flash {
       animation: phaseFlashRing 1.6s ease-out;
     }
+    /* Pop-up Visual Diagram Modal */
+    .arch-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(10, 14, 24, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .arch-modal-overlay.open {
+      display: flex;
+    }
+    .arch-modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      width: min(860px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: archModalIn 0.16s ease-out;
+    }
+    @keyframes archModalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .arch-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+    }
+    .arch-modal-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 6px;
+    }
+    .arch-modal-svg-box {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      overflow-x: auto;
+    }
+    .arch-modal-svg-box svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+    .arch-modal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .arch-modal-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+    .arch-modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 12px;
+    }
   </style>
 </head>
 <body>
@@ -1876,7 +1959,7 @@
         <div class="section-heading">
           <span>🏛️ Interactive Architecture &amp; Concepts Explorer</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <span class="badge badge-info">Click any component to inspect</span>
+            <span class="badge badge-info">Click any box for pop-up visual diagram</span>
             <span class="badge badge-success">100% Offline · 7 Production Layers</span>
           </div>
         </div>
@@ -1921,11 +2004,16 @@
             <span class="badge badge-warning">Note: Langfuse is NOT made by LangChain</span>
           </h3>
           <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px;">
-            Six similarly named tools that solve completely different problems. Use this cheat sheet to keep them straight:
+            Six similarly named tools that solve completely different problems. Click <strong>Visual Diagram</strong> on any card to see how it works:
           </p>
           <div class="lang-eco-grid" id="langEcosystemGrid">
             <!-- Populated dynamically by JS -->
           </div>
+        </div>
+
+        <!-- Pop-up Visual Diagram Modal -->
+        <div class="arch-modal-overlay" id="archModalOverlay" role="dialog" aria-modal="true" aria-labelledby="archModalTitle" onclick="if (event.target === this) closeArchModal()">
+          <div class="arch-modal" id="archModalContent"></div>
         </div>
       </section>
 
@@ -4215,16 +4303,229 @@
       }
     };
 
-    window.selectArchNode = function (nodeId) {
+    function buildFlowSvg(steps, accentColor) {
+      const list = Array.isArray(steps) && steps.length ? steps : ["Input", "Process", "Output"];
+      const boxW = 170;
+      const boxH = 54;
+      const gapX = 34;
+      const gapY = 34;
+      const cols = Math.min(4, list.length);
+      const rows = Math.ceil(list.length / cols);
+      const padX = 16;
+      const padY = 16;
+      const svgW = padX * 2 + cols * boxW + (cols - 1) * gapX;
+      const svgH = padY * 2 + rows * boxH + (rows - 1) * gapY;
+
+      function wrapLabel(text, maxChars) {
+        const words = String(text).split(/\s+/);
+        const lines = [];
+        let cur = "";
+        words.forEach((w) => {
+          if ((cur + " " + w).trim().length <= maxChars) {
+            cur = (cur + " " + w).trim();
+          } else {
+            if (cur) lines.push(cur);
+            cur = w;
+          }
+        });
+        if (cur) lines.push(cur);
+        return lines.slice(0, 2);
+      }
+
+      let elems = `
+        <defs>
+          <marker id="archArrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${accentColor || "var(--accent-primary)"}" />
+          </marker>
+        </defs>
+      `;
+
+      const coords = list.map((_, i) => {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        return {
+          x: padX + c * (boxW + gapX),
+          y: padY + r * (boxH + gapY),
+          r,
+          c
+        };
+      });
+
+      // Arrows between consecutive steps
+      for (let i = 0; i < coords.length - 1; i++) {
+        const a = coords[i];
+        const b = coords[i + 1];
+        if (a.r === b.r) {
+          const x1 = a.x + boxW + 2;
+          const y1 = a.y + boxH / 2;
+          const x2 = b.x - 4;
+          const y2 = b.y + boxH / 2;
+          elems += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${accentColor || "var(--accent-primary)"}" stroke-width="2" marker-end="url(#archArrowHead)" />`;
+        } else {
+          // Wrap arrow to next row first box
+          const x1 = a.x + boxW / 2;
+          const y1 = a.y + boxH + 2;
+          const midY = a.y + boxH + gapY / 2;
+          const x2 = b.x + boxW / 2;
+          const y2 = b.y - 4;
+          elems += `<path d="M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}" fill="none" stroke="${accentColor || "var(--accent-primary)"}" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#archArrowHead)" />`;
+        }
+      }
+
+      // Boxes
+      list.forEach((step, i) => {
+        const { x, y } = coords[i];
+        const lines = wrapLabel(step, 20);
+        const textHtml = lines.length === 1
+          ? `<text x="${x + boxW / 2}" y="${y + 33}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">${escapeHtml(lines[0])}</text>`
+          : `<text x="${x + boxW / 2}" y="${y + 26}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-primary)">${escapeHtml(lines[0])}</text>
+             <text x="${x + boxW / 2}" y="${y + 42}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-primary)">${escapeHtml(lines[1])}</text>`;
+        elems += `
+          <g>
+            <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="8" ry="8" fill="var(--bg-card)" stroke="${accentColor || "var(--accent-primary)"}" stroke-width="1.6" />
+            <circle cx="${x + 14}" cy="${y + 13}" r="8" fill="${accentColor || "var(--accent-primary)"}" />
+            <text x="${x + 14}" y="${y + 16.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">${i + 1}</text>
+            ${textHtml}
+          </g>
+        `;
+      });
+
+      return `<svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" role="img" aria-label="Visual step-by-step diagram">${elems}</svg>`;
+    }
+
+    const LANG_FLOWS = {
+      "LangChain v1": ["Prompt + Tools", "create_agent()", "Middleware (PII / Retries)", "Model Call", "Structured Output"],
+      "LangGraph": ["Initial State", "Node A (Plan)", "Conditional Edge", "interrupt() Human Approval", "PostgresSaver Checkpoint", "Resume -> Finish"],
+      "LangGraph Platform": ["Client HTTP / Stream", "Threads & Runs API", "Background Queue / Cron", "LangGraph Runtime", "Persistent State Store"],
+      "LangSmith": ["App / Agent Run", "Trace Upload", "Dataset & Eval Grader", "Prompt Hub Version", "Pass/Fail Regression View"],
+      "LangMem": ["Conversation Turn", "Extract Facts / Preferences", "LangGraph Memory Store", "Next Session Recall", "User Delete Hook"],
+      "Langfuse": ["OpenTelemetry / SDK", "Self-Hosted Langfuse", "Traces + Token Cost", "Scores & Datasets", "Prompt Management"]
+    };
+
+    window.closeArchModal = function () {
+      const ov = document.getElementById("archModalOverlay");
+      if (ov) ov.classList.remove("open");
+    };
+
+    window.openArchModal = function (nodeId) {
+      const idx = ARCH_NODES_FLAT.findIndex((n) => n.id === (nodeId || selectedArchNodeId));
+      const node = ARCH_NODES_FLAT[idx >= 0 ? idx : 0];
+      const ov = document.getElementById("archModalOverlay");
+      const box = document.getElementById("archModalContent");
+      if (!ov || !box || !node) return;
+
+      const toolsHtml = (node.tools || []).map((t) => `<span class="arch-tool-tag">${escapeHtml(t)}</span>`).join("");
+      const phaseBtnsHtml = (node.phases || []).map((pid) => {
+        const pObj = PHASES.find((p) => p.id === pid);
+        const label = pObj ? `Jump to ${pObj.code} ↓` : `Jump to ${pid} ↓`;
+        return `<button type="button" class="btn btn-sm btn-primary" onclick="closeArchModal(); jumpToPhase('${pid}')">${escapeHtml(label)}</button>`;
+      }).join("");
+
+      box.innerHTML = `
+        <div class="arch-modal-header">
+          <div>
+            <span class="badge" style="background:${node.layerBg}; color:${node.layerColor};">${escapeHtml(node.layerNum)} · ${escapeHtml(node.layerTitle)}</span>
+            <div class="arch-modal-title" id="archModalTitle">${escapeHtml(node.name)}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="arch-inspector-count">${idx + 1} / ${ARCH_NODES_FLAT.length}</span>
+            <button type="button" class="btn btn-sm" onclick="stepArchNode(-1, true)" title="Previous">← Prev</button>
+            <button type="button" class="btn btn-sm" onclick="stepArchNode(1, true)" title="Next">Next →</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="closeArchModal()" aria-label="Close modal">✕ Close</button>
+          </div>
+        </div>
+
+        <div class="arch-modal-svg-box">
+          <div class="arch-field-label" style="margin-bottom:8px;">Visual Flow Diagram — How ${escapeHtml(node.name)} Works</div>
+          ${buildFlowSvg(node.flow, node.layerColor)}
+        </div>
+
+        <div class="arch-modal-grid">
+          <div class="arch-modal-card">
+            <div class="arch-field-label" style="margin-bottom:4px;">What It Is</div>
+            <div>${escapeHtml(node.what)}</div>
+          </div>
+          <div class="arch-modal-card" style="border-left:3px solid var(--warning);">
+            <div class="arch-field-label" style="color:var(--warning); margin-bottom:4px;">Why It Matters · What Breaks Without It</div>
+            <div>${escapeHtml(node.why)}</div>
+          </div>
+        </div>
+
+        <div class="arch-modal-card">
+          <div class="arch-field-label" style="margin-bottom:4px;">Used For in Real Production Systems</div>
+          <div>${escapeHtml(node.realUse)}</div>
+        </div>
+
+        <div class="arch-modal-footer">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="arch-field-label" style="margin-right:4px;">Tools:</span>
+            ${toolsHtml}
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${phaseBtnsHtml}
+          </div>
+        </div>
+      `;
+      ov.classList.add("open");
+    };
+
+    window.openLangModal = function (langName) {
+      const item = LANG_ECOSYSTEM.find((x) => x.name === langName);
+      const ov = document.getElementById("archModalOverlay");
+      const box = document.getElementById("archModalContent");
+      if (!ov || !box || !item) return;
+
+      const flow = LANG_FLOWS[item.name] || ["Input", item.name, "Output"];
+      const color = item.isAlt ? "var(--success)" : "var(--accent-primary)";
+      box.innerHTML = `
+        <div class="arch-modal-header">
+          <div>
+            <span class="badge ${item.isAlt ? "badge-success" : "badge-info"}">${escapeHtml(item.vendor)}</span>
+            <div class="arch-modal-title" id="archModalTitle">${escapeHtml(item.name)} — Visual Explanation</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-danger" onclick="closeArchModal()" aria-label="Close modal">✕ Close</button>
+        </div>
+
+        <div class="arch-modal-svg-box">
+          <div class="arch-field-label" style="margin-bottom:8px;">How ${escapeHtml(item.name)} Works End-to-End</div>
+          ${buildFlowSvg(flow, color)}
+        </div>
+
+        <div class="arch-modal-grid">
+          <div class="arch-modal-card">
+            <div class="arch-field-label" style="margin-bottom:4px;">What It Is</div>
+            <div>${escapeHtml(item.what)}</div>
+          </div>
+          <div class="arch-modal-card">
+            <div class="arch-field-label" style="margin-bottom:4px;">Plain-English Analogy</div>
+            <div><strong>${escapeHtml(item.analogy)}</strong></div>
+          </div>
+        </div>
+
+        <div class="arch-modal-card">
+          <div class="arch-field-label" style="margin-bottom:4px;">When You Use It</div>
+          <div>${escapeHtml(item.usedFor)}</div>
+        </div>
+
+        <div class="arch-modal-footer">
+          <span class="badge badge-info">Part of the lang* Ecosystem</span>
+          <button type="button" class="btn btn-sm btn-primary" onclick="closeArchModal(); jumpToPhase('${item.phase}')">Jump to ${escapeHtml(item.phase)} ↓</button>
+        </div>
+      `;
+      ov.classList.add("open");
+    };
+
+    window.selectArchNode = function (nodeId, openPopup = true) {
       selectedArchNodeId = nodeId;
       renderArchitectureDiagram();
       renderArchitectureInspector();
+      if (openPopup) window.openArchModal(nodeId);
     };
 
-    window.stepArchNode = function (delta) {
+    window.stepArchNode = function (delta, keepModalOpen = false) {
       const idx = ARCH_NODES_FLAT.findIndex((n) => n.id === selectedArchNodeId);
       const nextIdx = (idx + delta + ARCH_NODES_FLAT.length) % ARCH_NODES_FLAT.length;
-      window.selectArchNode(ARCH_NODES_FLAT[nextIdx].id);
+      window.selectArchNode(ARCH_NODES_FLAT[nextIdx].id, keepModalOpen);
     };
 
     window.togglePillarHighlight = function (pillarId) {
@@ -4318,6 +4619,7 @@
         <div class="arch-inspector-top">
           <span class="badge" style="background:${node.layerBg}; color:${node.layerColor};">${escapeHtml(node.layerNum)} · ${escapeHtml(node.layerTitle)}</span>
           <div class="arch-inspector-nav">
+            <button type="button" class="btn btn-sm btn-primary" onclick="openArchModal('${node.id}')" title="Open visual pop-up diagram">🔍 Pop-up Diagram</button>
             <span class="arch-inspector-count">${idx + 1} / ${ARCH_NODES_FLAT.length}</span>
             <button type="button" class="btn btn-sm" onclick="stepArchNode(-1)" title="Previous component" aria-label="Previous component">←</button>
             <button type="button" class="btn btn-sm" onclick="stepArchNode(1)" title="Next component" aria-label="Next component">→</button>
@@ -4431,7 +4733,8 @@
             <span class="lang-eco-pill">Used for</span>
             <span>${escapeHtml(item.usedFor)}</span>
           </div>
-          <div style="margin-top:auto; padding-top:4px; display:flex; justify-content:flex-end;">
+          <div style="margin-top:auto; padding-top:4px; display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="openLangModal('${item.name}')">🔍 Visual Diagram</button>
             <button type="button" class="btn btn-sm" onclick="jumpToPhase('${item.phase}')">Built in ${escapeHtml(item.phase)} ↓</button>
           </div>
         </div>
@@ -4459,6 +4762,12 @@
           renderPillarsGlossary();
         });
       }
+
+      document.addEventListener("keydown", (e) => {
+        const ov = document.getElementById("archModalOverlay");
+        if (!ov || !ov.classList.contains("open")) return;
+        if (e.key === "Escape") closeArchModal();
+      });
     }
 
     // Boot
