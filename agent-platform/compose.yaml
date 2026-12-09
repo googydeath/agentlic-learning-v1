@@ -29,7 +29,7 @@ services:
       retries: 10
 
   phoenix:
-    image: arizephoenix/phoenix:latest
+    image: arizephoenix/phoenix@sha256:f749fc1704bd98e94e71fa787384e3227481a4952a11ec0a48280499c1463526
     profiles: ["core", "obs", "all"]
     ports:
       - "6006:6006"
@@ -41,7 +41,8 @@ services:
       - phoenix_data:/phoenix-data
 
   litellm:
-    image: ghcr.io/berriai/litellm:main-stable
+    # Pinned digest for LiteLLM v1.113.0 (avoid floating main-stable)
+    image: ghcr.io/berriai/litellm@sha256:fa0193a7d76e0c23df25d7dc1012724a18e833267242572001a7b470f4e1c982
     profiles: ["core", "all"]
     ports:
       - "4000:4000"
@@ -54,7 +55,7 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

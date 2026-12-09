@@ -20,8 +20,8 @@ LiteLLM tries providers in order. When one returns 429 or its quota runs out, it
 | 1 | **Google AI Studio (Gemini API) free tier** | stronger reasoning, judges, coding agents | no card needed; Flash-class models; low requests/minute (RPM) and daily caps. **Free-tier prompts may be used to improve Google's products, so send synthetic data only** |
 | 2 | **Groq free tier** | fast open models (Llama/Qwen-class), Whisper speech-to-text | daily request/token caps per model |
 | 3 | **OpenRouter `:free` models** | variety; trying new open models | very low daily cap without a credit purchase |
-| 4 | **GitHub Models** (free with a GitHub account) | another fallback pool; OpenAI-compatible | per-model daily caps |
-| 5 | Others to evaluate: Mistral free tier, Cloudflare Workers AI daily free allotment, NVIDIA NIM trial credits, Hugging Face Inference free credits | rotation pool | |
+| 4 | **Mistral free tier** | another fallback pool; OpenAI-compatible via LiteLLM | per-minute/daily caps; free tier may train on prompts (synthetic data only) |
+| 5 | Others to evaluate: Cloudflare Workers AI daily free allotment, NVIDIA NIM trial credits, Hugging Face Inference free credits | rotation pool | |
 
 > [!WARNING]
 > **Free tiers are not private.** Several free LLM tiers allow the provider to train on or review your prompts. Rule for this whole plan: **real or sensitive data → local models only.** Synthetic or public data → free cloud tiers. Enforce this in code: the Phase 11 `local_only` tenant flag also protects *you*.
@@ -34,7 +34,7 @@ LiteLLM tries providers in order. When one returns 429 or its quota runs out, it
 | Need | Free option (primary) | Backup | Card required? |
 |---|---|---|---|
 | Everything during dev | **Your Mac**: Docker Compose + kind/k3d | GitHub Codespaces free monthly hours | No |
-| Always-on "production" host | **Oracle Cloud Always Free** Ampere ARM VM running k3s (shape limits have changed before; check current) | GCP free-tier e2-micro (too small for the full stack) | Yes (verification only) |
+| Always-on "production" host | **Oracle Cloud Always Free** Ampere ARM VM (**2 OCPUs / 12 GB RAM**, down from the older 4/24 limit) running k3s | GCP free-tier e2-micro (too small for the full stack) | Yes (verification only) |
 | Serverless API demo | **Google Cloud Run free tier** | Hugging Face Spaces (CPU), Render/Koyeb free | GCP: yes |
 | Public URL for a local demo | **Cloudflare Tunnel** (free) | Tailscale Funnel | No |
 | Managed Postgres + pgvector | **Neon** or **Supabase** free tier | self-hosted on Oracle VM | No |
@@ -59,24 +59,31 @@ M2 Pro, 16 GB, Docker, Ollama, uv are all present. Give Docker ~6–8 GB. Run Ol
 
 ## Part 2 — What "mastery" means here
 
-### 2.1 Mastery checklist (applies to every framework sprint)
-A framework counts as *mastered* only when all 7 items are done and committed:
+### 2.1 Mastery checklists (Agent Frameworks vs. Infra/Eval Tools)
+Not every tool is an agent framework (you can't build a triage agent "in" `pgvector`, `LiteLLM`, or `Ragas`), so the scoreboard splits into two tracks:
 
+**A) Agent Frameworks (7-item checklist):**
 1. **Reference task:** implement the shared *support-ticket triage agent* (KB search tool → classify → draft reply → human approval).
-2. **Signature feature, in depth:** build the one thing the framework is known for (e.g. LangGraph interrupts + time travel, DSPy optimizers, CrewAI flows).
+2. **Signature feature, in depth:** build the one thing the framework is known for (e.g. LangGraph interrupts + time travel, CrewAI flows).
 3. **Trace it** in Phoenix/Langfuse with OpenTelemetry.
 4. **Eval it** on the shared 20-case triage set → a row in `docs/framework-scoreboard.md` (pass rate, p95 latency, tokens, lines of code).
-5. **Break it:** find and write down 3 failure modes (state loss, tool-error handling, retries, context blow-up, rate-limit behaviour).
+5. **Predict & break it:** write down how you predict it will fail *before* running the test, then verify 3 real failure modes (state loss, tool-error handling, retries, context blow-up, rate-limit behaviour).
 6. **Internals note (1 page):** execution model, state model, extension points, lock-in, "I'd pick it when…".
-7. **Teach-back:** a 5-minute recorded explanation or a short blog post.
+7. **Teach-back (6 core frameworks only):** a 5-minute recorded explanation or short blog post — required only for **LangGraph, Pydantic AI, LlamaIndex, OpenAI Agents SDK, Google ADK, and CrewAI** (6 total, not 26).
+
+**B) Infra, Protocol & Eval Tools (3-item practical checklist):**
+1. **Integrated** into `agent-platform/` (working code, not just a hello-world).
+2. **Tested / benchmarked** with a reproducible `make` check or experiment table.
+3. **Failure mode noted** (one concrete outage/limit scenario you observed and documented).
 
 ### 2.2 Ecosystem map and depth tiers
 
-| Tier | Meaning | Items |
-|---|---|---|
-| **S: production depth** (used in the capstone platform) | full checklist + used in real code | LangGraph, LangChain v1, Pydantic AI, LlamaIndex, Temporal, MCP, LiteLLM, Phoenix/Langfuse, pgvector |
-| **A: mastery sprint** | full checklist | LangSmith, LangGraph Platform, LangMem, Haystack, OpenAI Agents SDK, Google ADK, Claude Agent SDK, Microsoft Agent Framework, Strands Agents, smolagents, CrewAI, DSPy, Mastra or Vercel AI SDK (TS), A2A, AG-UI, OpenHands, Ragas/DeepEval/promptfoo |
-| **B: working knowledge** | reference task + internals note | Agno, Letta, Mem0, Zep/Graphiti, Instructor/Outlines, Restate, DBOS, Inngest, Qdrant/Chroma/Pinecone, NeMo Guardrails/Guardrails AI/Llama Guard, Inspect AI, garak, Browser Use/Stagehand/Playwright MCP, Pipecat/LiveKit Agents, spec-kit, Aider/OpenCode/Cline/mini-swe-agent, vLLM, llama.cpp/MLX, Unsloth |
+| Track | Items |
+|---|---|
+| **Agent Frameworks — Core 6 (all 7 items incl. teach-back)** | LangGraph, Pydantic AI, LlamaIndex, OpenAI Agents SDK, Google ADK, CrewAI |
+| **Agent Frameworks — Sprint (items 1–6)** | LangChain v1, Haystack, Claude Agent SDK, Microsoft Agent Framework, Strands Agents, smolagents, Mastra / Vercel AI SDK (TS), OpenHands |
+| **Infra, Protocol & Eval Tools (3-item checklist)** | Temporal, MCP (SDK v2 / 2025-11 spec), A2A, AG-UI, LiteLLM (version-pinned), Phoenix / Langfuse, LangSmith, pgvector / Qdrant, DSPy, Ragas / DeepEval / promptfoo, Presidio, LangMem / Letta / Mem0 / Zep |
+| **Optional / Language Note** | Python is primary; TypeScript appears in Phases 4 & 8 (AG-UI / Mastra / Vercel AI SDK). If targeting infra-heavy FDE roles, optionally port one MCP server or gateway worker to **Go** after Phase 6. |
 
 > [!NOTE]
 > Coding-agent CLIs and the free route: OpenHands, OpenCode, Aider, Cline and mini-swe-agent accept any OpenAI-compatible endpoint, so point them at your LiteLLM free ladder. Gemini CLI works with a free AI Studio API key (tight limits). Claude Code and the Claude Agent SDK expect Anthropic's API. LiteLLM can expose an Anthropic-compatible endpoint that routes to other models; **check that this works with the current versions**, and expect lower quality than with Claude models. Codex CLI needs a paid plan or API key; study its design from docs and source.
@@ -117,7 +124,7 @@ flowchart LR
   P12 --> P13[13 Serving & fine-tune] --> P14[14 Free deploy] --> P15[15 FDE capstone]
 ```
 
-**One platform, two products** (same as v2):
+**One platform, two products:**
 - **Product A, Enterprise Knowledge Agent:** smart RAG, permission-aware retrieval, PII handling (the FDE story).
 - **Product B, Software Factory:** spec → plan → parallel coding agents → verification gate → PR (the swarm story).
 
@@ -126,8 +133,8 @@ flowchart LR
 agent-platform/
   Makefile  compose.yaml  litellm.config.yaml  pyproject.toml
   src/agent_platform/  # config, gateway (privacy guard), telemetry, starter mcp_server
-  scripts/             # smoke.py, smoke_free.py, gen_prompt.py, init-pg.sql
-  checks/              # run_check.py (automated checkers for Phases 0..15)
+  scripts/             # smoke.py, smoke_free.py, gen_code.py, gen_prompt.py, init-pg.sql
+  checks/              # run_check.py + .checksums.sha256 (read-only protected graders)
   specs/               # phase-00.md .. phase-15.md (code-generation specs)
   products/knowledge/  # Product A (generated in Phase 3+)
   products/factory/    # Product B (generated in Phase 9+)
@@ -137,38 +144,40 @@ agent-platform/
   docs/                # framework-scoreboard.md, internals notes, ADRs, THREAT_MODEL.md, runbooks
 ```
 
-### How to work (Agent-Driven — you do NOT hand-write the code)
-You own the architecture, verification, breaking things, and teach-back; your coding agent writes the code:
-1. **Generate code:** run `make prompt-pN` (prints a ready-to-paste prompt built from `specs/phase-NN.md`) and give it to your coding agent — **or** connect your agent to the built-in starter MCP server (`make mcp`) so it can call `get_phase_spec(N)` and `run_phase_check(N)` directly.
-2. **Verify automatically:** run `make check-pN` (or `make check-all` for the 16-phase table).
-3. **Own the mastery:** inspect the diff, run the failure/chaos experiments yourself, write the 1-page internals note, and record a 5-minute teach-back.
+### How to work (Agent-Driven — with anti-self-grading safeguards)
+You own the architecture, verification, failure predictions, and teach-back; your coding agent writes most of the code:
+1. **Hand-write Phase 1:** write the core agent loop (`raw_agent.py`) yourself so you actually internalize the harness fundamentals before delegating later phases.
+2. **Generate code (Phases 2–15):** run `make gen-pN` (automated LiteLLM generation) or `make prompt-pN` (prints a ready-to-paste prompt for your coding agent), **or** connect your agent to the starter MCP server (`make mcp`) so it can call `get_phase_spec(N)`.
+3. **Protect the graders:** `checks/` is locked read-only (`make lock-checks`), blocked in `gen_code.py`, and checksum-verified in GitHub Actions CI (`.github/workflows/ci.yml`) so an agent cannot edit its own tests.
+4. **Verify & learn:** run `make check-pN`, inspect the diff, **predict how it will fail before running break-it tests**, write the 1-page internals note, and complete the 6 core teach-backs.
+5. **Re-baseline hours:** the ~420h estimate is uncalibrated for an agent-driven workflow. Time Phases 0 and 1, then adjust the remaining phase budgets based on your real velocity.
 
 ### Starter MCP Server (built in from Phase 0)
-`agent-platform/src/agent_platform/mcp_server.py` (run with `make mcp`) exposes `list_phases`, `get_phase_spec`, `run_phase_check`, `platform_health`, and `local_chat` over stdio MCP right away. Phase 4 then extends MCP with Product A's authenticated RAG search (streamable HTTP + Keycloak OAuth + tool-descriptor hash pinning).
+`agent-platform/src/agent_platform/mcp_server.py` (run with `make mcp`, built on MCP SDK v2 `MCPServer`) exposes `list_phases`, `get_phase_spec`, `run_phase_check`, `platform_health`, and `local_chat` over stdio MCP right away. Phase 4 then extends MCP with Product A's authenticated RAG search (streamable HTTP, OAuth 2.1, SEP-986 naming, elicitation/tasks, and tool-descriptor hash pinning).
 
 ---
 
 ### Phase 0 — Zero-cost local platform bootstrap (12h)
-- `uv` project (Python 3.12), ruff, pytest, pre-commit, Makefile.
-- `compose.yaml` profile `core`: Postgres+pgvector, Redis, LiteLLM, Phoenix.
-- Ollama: one tool-calling chat model, one embedding model (pick current ones from the Ollama library).
-- Create free accounts and keys: Google AI Studio, Groq, OpenRouter, GitHub Models. Store them in `.env` (gitignored).
-- `litellm.config.yaml`: aliases `local/chat`, `local/embed`, `free/smart` (Gemini → Groq → OpenRouter → GitHub Models fallback chain), `free/fast`.
-- A **data-classification header**: requests tagged `sensitive` may only route to `local/*` (enforced in LiteLLM config or a pre-call hook).
+- `uv` project (Python 3.12), ruff, pytest, Makefile (supports `CONTAINER_RUNTIME=docker` or `podman`).
+- `compose.yaml` profile `core`: Postgres+pgvector, Redis, version-pinned LiteLLM, Phoenix.
+- Ollama: one tool-calling chat model (`gemma4:12b`), one embedding model (`nomic-embed-text`).
+- Optional free accounts and keys: Google AI Studio, Groq, OpenRouter, Mistral. Store them in `.env` (gitignored).
+- `litellm.config.yaml`: aliases `local/chat`, `local/embed`, `free/smart` (Gemini → Groq → OpenRouter → Mistral → local fallback chain), `free/fast`.
+- Privacy routing guardrail: `sensitive=True` requests are blocked from leaving `local/*` in code.
 
-**Definition of done:** with Wi-Fi off, `make smoke` → local chat + embed into pgvector + trace in Phoenix. With Wi-Fi on, `make smoke-free` hits each free provider once and prints which ones answered.
+**Definition of done:** with Wi-Fi off, `make check-p0` passes (unit tests + local chat + pgvector embed + Phoenix trace + starter MCP server). Run `make lock-checks` to protect `checks/`.
 
 ---
 
-### Phase 1 — Fundamentals from scratch (22h)
-- Raw OpenAI-compatible SDK only: chat, streaming SSE, structured outputs with validation retry; then the same thing with **Instructor** and **Outlines** (constrained decoding on the local model).
-- Tool registry, JSON-schema tool specs, parallel tool calls, error-as-observation.
-- Agent loop with max steps, token budget and "$" budget. Track *virtual* dollars at list prices even though you pay $0, so you learn cost accounting.
-- Context: truncation vs. summarizing compaction; keep the static prefix stable for prompt caching.
+### Phase 1 — Fundamentals & harness engineering from scratch (22h — hand-write core loop)
+- **Hand-write** `src/agent_platform/raw_agent.py` (no framework): chat, streaming SSE, structured outputs with validation retry; then compare with **Instructor** and **Outlines** (constrained decoding on the local model).
+- Harness engineering: tool registry, JSON-schema tool specs, parallel tool calls, error-as-observation, permission rules (allow/ask/deny), max steps, token budget, and virtual-$ budget.
+- Context engineering: truncation vs. summarizing compaction while keeping the static prompt/tool prefix byte-identical for prompt caching.
+- **Early security check:** add a prompt-injection test where poisoned tool output attempts to trigger a disallowed tool call and assert the harness blocks it.
 - Decoding AI *Building a Coding Agent From Scratch*, lessons 1–4, run against `free/smart`.
 - Read: Anthropic "Building effective agents", "Effective context engineering", "Effective harnesses for long-running agents".
 
-**Definition of done:** `make test-p1`: 10 scripted tasks pass; the runaway loop gets killed by the budget; the prefix-stability test passes.
+**Definition of done:** `make check-p1`: 10 scripted tasks pass; the runaway loop gets killed by the budget; prefix-stability and early prompt-injection tests pass. **Calibration checkpoint:** record actual hours for Phases 0–1 and re-estimate the rest of the plan.
 
 ---
 
@@ -238,7 +247,7 @@ Corpus: public docs from a real company or open-source project (PDF + HTML + mar
 ---
 
 ### Phase 7 — Durable execution (28h)
-- **Temporal, Tier S (18h):** v1 Block D. Workflows for ingestion and factory jobs, idempotent activities, signals for human approval, workflow versioning, randomized SIGKILL tests, full stack restart test. Pydantic AI's Temporal integration.
+- **Temporal (18h):** Self-hosted Postgres-backed Temporal Server + UI. Workflows for ingestion and factory jobs, idempotent activities, signals for human approval, workflow versioning, randomized SIGKILL tests, and full stack restart-survival test. Pydantic AI's Temporal integration.
 - **LangGraph Platform / Server (4h):** run your graph on the free local dev server: threads, runs, background runs, cron, double-texting. Compare with Temporal.
 - **Restate / DBOS / Inngest (4h):** the same 3-step workflow in each (free dev servers). Compare the programming models.
 - **Comparison note (2h):** checkpointer vs. event history vs. durable functions: what survives a mid-step kill.

@@ -16,7 +16,7 @@ PROVIDERS = [
     ("free/gemini", "GEMINI_API_KEY", settings.gemini_api_key),
     ("free/groq", "GROQ_API_KEY", settings.groq_api_key),
     ("free/openrouter", "OPENROUTER_API_KEY", settings.openrouter_api_key),
-    ("free/github", "GITHUB_TOKEN", settings.github_token),
+    ("free/mistral", "MISTRAL_API_KEY", settings.mistral_api_key),
 ]
 
 

@@ -1217,26 +1217,30 @@
             <div class="workflow-title">🤖 How to Work — Agent-Driven Execution (Do Not Hand-Write Boilerplate)</div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <span class="badge badge-cyan">MCP-First: make mcp</span>
+              <span class="badge badge-info">Code-Gen: make gen-pN / make prompt-pN</span>
               <span class="badge badge-neutral">Repo: ./agent-platform</span>
             </div>
           </div>
           <div class="workflow-steps">
             <div class="workflow-step">
               <div class="step-num">1. Load Phase Spec</div>
-              <p>Open <code>agent-platform/specs/phase-NN.md</code> — or ask your coding agent directly via the built-in Phase 0 <strong>MCP server</strong> (<code>make mcp</code>, <code>src/agent_platform/mcp_server.py</code>).</p>
+              <p>Open <code>agent-platform/specs/phase-NN.md</code>, run <code>make prompt-pN</code> to print the prompt for your coding agent, or connect via the starter <strong>MCP server</strong> (<code>make mcp</code>, <code>src/agent_platform/mcp_server.py</code>).</p>
             </div>
             <div class="workflow-step">
-              <div class="step-num">2. Generate Code</div>
-              <p>Hand the spec to your coding agent to implement the phase modules, tests, and sprint code inside <code>./agent-platform</code>.</p>
+              <div class="step-num">2. Generate Code (Except Phase 1)</div>
+              <p>Run <code>make gen-pN</code> (automated LiteLLM code-gen) or paste <code>make prompt-pN</code> into your coding agent. <strong>Phase 1 is hand-written</strong> — write the core agent loop yourself so you don't pass without learning.</p>
             </div>
             <div class="workflow-step">
-              <div class="step-num">3. Run Checker</div>
-              <p>Verify automatically with <code>make check-pNN</code> plus phase targets (e.g., <code>make smoke</code>, <code>make eval-rag</code>, <code>make chaos-durable</code>), then tick <strong>Checker Passed</strong>.</p>
+              <div class="step-num">3. Run Protected Checker</div>
+              <p>Verify automatically with <code>make check-pNN</code> plus phase targets (<code>make smoke</code>, <code>make eval-rag</code>, <code>make chaos-durable</code>), then tick <strong>Checker Passed</strong>. <code>checks/</code> is read-only (<code>make lock-checks</code>) and verified in CI so the coding agent cannot edit its own tests.</p>
             </div>
             <div class="workflow-step">
-              <div class="step-num">4. Break It &amp; Teach-Back</div>
-              <p>Review the diff thoroughly, then do the <strong>"break it"</strong> failure-mode experiments and <strong>"teach-back"</strong> note/recording yourself to lock in mastery.</p>
+              <div class="step-num">4. Predict, Break It &amp; Teach-Back</div>
+              <p>Review the diff thoroughly. <strong>Predict before breaking:</strong> write down your failure prediction before running break-it tests, then do the <strong>teach-back</strong> (6 core frameworks only) to lock in mastery.</p>
             </div>
+          </div>
+          <div class="warn-callout" style="margin-top:10px;">
+            <strong>⏱ Re-estimate after Phases 0–1:</strong> The ~420h figure is an uncalibrated baseline. Time Phases 0–1 accurately in the phase hour loggers below and adjust your pace and schedule accordingly.
           </div>
         </div>
 
@@ -1327,15 +1331,15 @@
 
           <div class="kpi-card">
             <div class="kpi-label">
-              <span>Frameworks Mastered</span>
-              <span id="kpiFwTierBadge" class="badge badge-purple">S:0 A:0 B:0</span>
+              <span>Frameworks &amp; Tools</span>
+              <span id="kpiFwTierBadge" class="badge badge-purple">FW:0/14 · Tools:0/12</span>
             </div>
-            <div class="kpi-value" id="kpiFwMastered">0 / 45</div>
+            <div class="kpi-value" id="kpiFwMastered">0 / 26</div>
             <div class="progress-track">
               <div class="progress-fill purple" id="kpiFwBar" style="width: 0%"></div>
             </div>
             <div class="kpi-sub">
-              <span id="kpiFwChecklistPct">0% of mastery items checked</span>
+              <span id="kpiFwChecklistPct">0% of checklist items checked</span>
             </div>
           </div>
 
@@ -1408,48 +1412,83 @@
       <!-- SECTION 4: FRAMEWORK MASTERY SCOREBOARD -->
       <section class="page-section" id="scoreboard">
         <div class="section-heading">
-          <span>🏆 Framework Mastery Scoreboard (45 Frameworks &amp; Tools)</span>
+          <span>🏆 Framework &amp; Tool Mastery Scoreboard (26 Tracked)</span>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span id="scoreboardSummaryBadge" class="badge badge-purple">0 / 45 Mastered</span>
-            <select id="tierFilterSelect" style="background:var(--bg-card); color:var(--text-primary); border:1px solid var(--border-color); padding:5px 10px; border-radius:var(--radius-sm); font-size:12px;">
-              <option value="all">All Tiers (45)</option>
-              <option value="S">Tier S — Production Depth (9)</option>
-              <option value="A">Tier A — Mastery Sprint (17)</option>
-              <option value="B">Tier B — Working Knowledge (19)</option>
-            </select>
+            <span id="scoreboardSummaryBadge" class="badge badge-purple">0 / 26 Complete</span>
+            <div class="mode-toggle" role="group" aria-label="Scoreboard View Filter" id="scoreboardTabToggle">
+              <button type="button" id="sbTabAll" class="active" data-sb-tab="all">All (26)</button>
+              <button type="button" id="sbTabFrameworks" data-sb-tab="frameworks">Agent Frameworks (14)</button>
+              <button type="button" id="sbTabTools" data-sb-tab="tools">Infra, Protocol &amp; Eval (12)</button>
+            </div>
           </div>
         </div>
 
-        <div class="panel-card">
+        <!-- Group A: Agent Frameworks (14) -->
+        <div class="panel-card" id="sbPanelFrameworks" style="margin-bottom: 14px;">
+          <h3>
+            <span>🤖 Agent Frameworks (14) — 7-Item Mastery Checklist</span>
+            <span id="sbFrameworksBadge" class="badge badge-purple">0 / 14 Mastered</span>
+          </h3>
           <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">
             <strong>7-Item Mastery Checklist:</strong>
             (1) <strong>Ref Task</strong> (support-ticket triage agent) ·
-            (2) <strong>Signature</strong> (framework's flagship feature) ·
+            (2) <strong>Signature</strong> (flagship feature) ·
             (3) <strong>Trace</strong> (Phoenix/Langfuse OTel) ·
-            (4) <strong>Eval</strong> (20-case triage set → <code>docs/framework-scoreboard.md</code>) ·
-            (5) <strong>Break It</strong> (3 failure modes) ·
+            (4) <strong>Eval</strong> (20-case set → <code>docs/framework-scoreboard.md</code>) ·
+            (5) <strong>Break It</strong> (predict first, then 3 failure modes) ·
             (6) <strong>Internals</strong> (1-page note) ·
-            (7) <strong>Teach-Back</strong> (5-min video/blog).
-            <em>Tier B requires items 1 and 6 only.</em>
+            (7) <strong>Teach-Back</strong> (5-min video/blog — <em>required only for the 6 Core frameworks</em>; marked <code>—</code> for the other 8).
           </p>
 
           <div class="data-table-wrap">
             <table class="data-table scoreboard-table">
               <thead>
                 <tr>
-                  <th>Framework / Tool</th>
-                  <th>Tier</th>
+                  <th>Agent Framework</th>
+                  <th>Role</th>
                   <th class="chk-col" title="1. Reference task: support-ticket triage agent">1. Ref</th>
                   <th class="chk-col" title="2. Signature feature in depth">2. Sig</th>
                   <th class="chk-col" title="3. Trace it in Phoenix/Langfuse with OTel">3. Trace</th>
                   <th class="chk-col" title="4. Eval on shared 20-case set -> scoreboard">4. Eval</th>
-                  <th class="chk-col" title="5. Break it: document 3 failure modes">5. Break</th>
+                  <th class="chk-col" title="5. Break it: predict first, then document 3 failure modes">5. Break</th>
                   <th class="chk-col" title="6. Internals note (1 page)">6. Notes</th>
-                  <th class="chk-col" title="7. Teach-back: 5-min video or blog post">7. Teach</th>
+                  <th class="chk-col" title="7. Teach-back: 5-min video or blog post (6 Core frameworks only)">7. Teach</th>
                   <th style="width:110px;">Progress</th>
                 </tr>
               </thead>
-              <tbody id="scoreboardBody">
+              <tbody id="scoreboardFrameworksBody">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Group B: Infra, Protocol & Eval Tools (12) -->
+        <div class="panel-card" id="sbPanelTools">
+          <h3>
+            <span>🛠️ Infra, Protocol &amp; Eval Tools (12) — 3-Item Practical Checklist</span>
+            <span id="sbToolsBadge" class="badge badge-cyan">0 / 12 Complete</span>
+          </h3>
+          <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">
+            <strong>3-Item Practical Checklist:</strong>
+            (1) <strong>Integrated</strong> (wired into <code>./agent-platform</code>) ·
+            (2) <strong>Tested / Benchmarked</strong> (automated test or experiment numbers recorded) ·
+            (3) <strong>Failure Mode Noted</strong> (documented how it breaks and how to mitigate).
+          </p>
+
+          <div class="data-table-wrap">
+            <table class="data-table scoreboard-table">
+              <thead>
+                <tr>
+                  <th>Infra / Protocol / Eval Tool</th>
+                  <th>Category</th>
+                  <th class="chk-col" style="width:110px;" title="1. Integrated into agent-platform">1. Integrated</th>
+                  <th class="chk-col" style="width:130px;" title="2. Tested or benchmarked">2. Tested / Bench</th>
+                  <th class="chk-col" style="width:130px;" title="3. Failure mode documented">3. Failure Mode</th>
+                  <th style="width:110px;">Progress</th>
+                </tr>
+              </thead>
+              <tbody id="scoreboardToolsBody">
                 <!-- Populated dynamically by JS -->
               </tbody>
             </table>
@@ -1503,13 +1542,13 @@
                   </tr>
                   <tr>
                     <td><code>4</code></td>
-                    <td><strong>GitHub Models</strong></td>
-                    <td>Fallback pool, OpenAI-compatible (free with GitHub account; per-model daily caps)</td>
+                    <td><strong>Mistral free tier / Cloudflare Workers AI</strong></td>
+                    <td>Fallback pool, OpenAI-compatible (free daily/monthly allotments; synthetic data only)</td>
                   </tr>
                   <tr>
                     <td><code>5</code></td>
                     <td><strong>Rotation pool</strong></td>
-                    <td>Mistral free tier, Cloudflare Workers AI daily allotment, NVIDIA NIM trial, HF Inference credits</td>
+                    <td>NVIDIA NIM trial, HF Inference credits, Cerebras / SambaNova free tiers</td>
                   </tr>
                 </tbody>
               </table>
@@ -1558,7 +1597,7 @@
               </thead>
               <tbody>
                 <tr><td>Everything during dev</td><td><strong>Your Mac</strong>: Docker Compose + kind/k3d</td><td>GitHub Codespaces free hours</td><td>No</td></tr>
-                <tr><td>Always-on "production" host</td><td><strong>Oracle Cloud Always Free</strong> Ampere ARM VM (k3s)</td><td>GCP e2-micro (small)</td><td>Yes (verify)</td></tr>
+                <tr><td>Always-on "production" host</td><td><strong>Oracle Cloud Always Free</strong> Ampere A1 ARM VM (<strong>2 OCPUs / 12 GB RAM</strong>, k3s)</td><td>GCP e2-micro (small)</td><td>Yes (verify)</td></tr>
                 <tr><td>Serverless API demo</td><td><strong>Google Cloud Run</strong> free tier</td><td>HF Spaces (CPU), Render/Koyeb</td><td>GCP: yes</td></tr>
                 <tr><td>Public URL for local demo</td><td><strong>Cloudflare Tunnel</strong> (free)</td><td>Tailscale Funnel</td><td>No</td></tr>
                 <tr><td>Managed Postgres + pgvector</td><td><strong>Neon</strong> or <strong>Supabase</strong> free tier</td><td>Self-hosted on Oracle VM</td><td>No</td></tr>
@@ -1649,8 +1688,8 @@
           { id: "p0_t1", hrs: 2, text: "Set up uv project (Python 3.12), ruff, pytest, pre-commit (with gitleaks), and Makefile" },
           { id: "p0_t2", hrs: 2, text: "Configure compose.yaml profile core: Postgres+pgvector, Redis, LiteLLM, Phoenix" },
           { id: "p0_t3", hrs: 1, text: "Pull Ollama models natively on Metal GPU: one ~7–8B tool-calling chat model + one embedding model" },
-          { id: "p0_t4", hrs: 1.5, text: "Create free accounts & keys (Google AI Studio, Groq, OpenRouter, GitHub Models) in gitignored .env" },
-          { id: "p0_t5", hrs: 2, text: "Configure litellm.config.yaml: local/chat, local/embed, free/smart (Gemini → Groq → OpenRouter → GitHub Models), free/fast" },
+          { id: "p0_t4", hrs: 1.5, text: "Create free accounts & keys (Google AI Studio, Groq, OpenRouter, Mistral / Cloudflare Workers AI) in gitignored .env" },
+          { id: "p0_t5", hrs: 2, text: "Configure litellm.config.yaml: local/chat, local/embed, free/smart (Gemini → Groq → OpenRouter → Mistral/Cloudflare), free/fast" },
           { id: "p0_t6", hrs: 1.5, text: "Enforce data-classification header: requests tagged sensitive route strictly to local/* only" },
           { id: "p0_t7", hrs: 2, text: "Verify starter MCP server (src/agent_platform/mcp_server.py via make mcp) exposing phase specs, checkers, and platform status" }
         ]
@@ -1659,18 +1698,18 @@
         id: "P1",
         num: 1,
         code: "Phase 1",
-        title: "Fundamentals from scratch",
+        title: "Fundamentals from scratch (hand-written core loop + early prompt-injection check)",
         estHours: 22,
         sprints: "Instructor, Outlines",
-        proof: "make test-p1: 10 scripted tasks pass; runaway loop killed by budget; prefix-stability test passes.",
+        proof: "make test-p1: 10 scripted tasks pass; runaway loop killed by budget; prefix-stability & early prompt-injection checks pass.",
         spec: "specs/phase-01.md",
         checker: "make check-p1",
         targets: ["make test-p1"],
         tasks: [
-          { id: "p1_t1", hrs: 4, text: "Raw OpenAI-compatible SDK only: chat, streaming SSE, structured outputs with validation retry" },
+          { id: "p1_t1", hrs: 4, text: "Raw OpenAI-compatible SDK only (hand-written): chat, streaming SSE, structured outputs with validation retry" },
           { id: "p1_t2", hrs: 3, text: "Implement structured outputs with Instructor and Outlines (constrained decoding on local model)" },
           { id: "p1_t3", hrs: 3, text: "Build tool registry, JSON-schema tool specs, parallel tool calls, and error-as-observation" },
-          { id: "p1_t4", hrs: 3, text: "Build agent loop with max steps, token budget, and virtual '$' budget at list prices" },
+          { id: "p1_t4", hrs: 3, text: "Hand-write core agent loop with max steps, token budget, virtual '$' budget, and an early prompt-injection check on untrusted tool output" },
           { id: "p1_t5", hrs: 3, text: "Context management: truncation vs. summarizing compaction + static prefix stability test for prompt caching" },
           { id: "p1_t6", hrs: 4, text: "Complete Decoding AI 'Building a Coding Agent From Scratch' (lessons 1–4) against free/smart" },
           { id: "p1_t7", hrs: 2, text: "Read Anthropic posts: Building effective agents, Effective context engineering, Effective harnesses for long-running agents" }
@@ -1967,65 +2006,52 @@
     ];
 
     /*************************************************************************
-     * FRAMEWORK MASTERY SCOREBOARD (v3 Part 2.2)
-     * Tier S & A: 7 checklist items (0..6)
-     * Tier B: items 0 (Ref Task) and 5 (Internals Note) only
+     * FRAMEWORK & TOOL MASTERY SCOREBOARD (Split into 2 Groups: 14 + 12 = 26)
+     * Group A: Agent Frameworks (14) — 7-item checklist (item 7 Teach-Back
+     *          required ONLY for the 6 Core frameworks; disabled for other 8)
+     * Group B: Infra, Protocol & Eval Tools (12) — 3-item practical checklist
+     *          (0: Integrated, 1: Tested/Benchmarked, 2: Failure mode noted)
      *************************************************************************/
-    const MASTERY_COLS = [0, 1, 2, 3, 4, 5, 6];
-    const TIER_B_COLS = [0, 5];
+    const AGENT_MASTERY_COLS = [0, 1, 2, 3, 4, 5, 6];
+    const AGENT_NONCORE_COLS = [0, 1, 2, 3, 4, 5];
+    const TOOL_COLS = [0, 1, 2];
 
-    const FRAMEWORKS = [
-      // Tier S: production depth (9)
-      { id: "fw_langgraph", name: "LangGraph", tier: "S" },
-      { id: "fw_langchain", name: "LangChain v1", tier: "S" },
-      { id: "fw_pydantic_ai", name: "Pydantic AI", tier: "S" },
-      { id: "fw_llamaindex", name: "LlamaIndex", tier: "S" },
-      { id: "fw_temporal", name: "Temporal", tier: "S" },
-      { id: "fw_mcp", name: "MCP", tier: "S" },
-      { id: "fw_litellm", name: "LiteLLM", tier: "S" },
-      { id: "fw_phoenix_langfuse", name: "Phoenix / Langfuse", tier: "S" },
-      { id: "fw_pgvector", name: "pgvector", tier: "S" },
+    const AGENT_FRAMEWORKS = [
+      // 6 Core frameworks (require item 7: 5-min teach-back)
+      { id: "fw_langgraph", name: "LangGraph", core: true },
+      { id: "fw_pydantic_ai", name: "Pydantic AI", core: true },
+      { id: "fw_llamaindex", name: "LlamaIndex", core: true },
+      { id: "fw_openai_sdk", name: "OpenAI Agents SDK", core: true },
+      { id: "fw_google_adk", name: "Google ADK", core: true },
+      { id: "fw_crewai", name: "CrewAI", core: true },
 
-      // Tier A: mastery sprint (17)
-      { id: "fw_langsmith", name: "LangSmith", tier: "A" },
-      { id: "fw_lg_platform", name: "LangGraph Platform", tier: "A" },
-      { id: "fw_langmem", name: "LangMem", tier: "A" },
-      { id: "fw_haystack", name: "Haystack", tier: "A" },
-      { id: "fw_openai_sdk", name: "OpenAI Agents SDK", tier: "A" },
-      { id: "fw_google_adk", name: "Google ADK", tier: "A" },
-      { id: "fw_claude_sdk", name: "Claude Agent SDK", tier: "A" },
-      { id: "fw_ms_agent", name: "Microsoft Agent Framework", tier: "A" },
-      { id: "fw_strands", name: "Strands Agents", tier: "A" },
-      { id: "fw_smolagents", name: "smolagents", tier: "A" },
-      { id: "fw_crewai", name: "CrewAI", tier: "A" },
-      { id: "fw_dspy", name: "DSPy", tier: "A" },
-      { id: "fw_mastra_vercel", name: "Mastra / Vercel AI SDK (TS)", tier: "A" },
-      { id: "fw_a2a", name: "A2A", tier: "A" },
-      { id: "fw_agui", name: "AG-UI", tier: "A" },
-      { id: "fw_openhands", name: "OpenHands", tier: "A" },
-      { id: "fw_ragas_deepeval", name: "Ragas / DeepEval / promptfoo", tier: "A" },
-
-      // Tier B: working knowledge (19) — items 1 (idx 0) & 6 (idx 5)
-      { id: "fw_agno", name: "Agno", tier: "B" },
-      { id: "fw_letta", name: "Letta", tier: "B" },
-      { id: "fw_mem0", name: "Mem0", tier: "B" },
-      { id: "fw_zep", name: "Zep / Graphiti", tier: "B" },
-      { id: "fw_instructor_outlines", name: "Instructor / Outlines", tier: "B" },
-      { id: "fw_restate", name: "Restate", tier: "B" },
-      { id: "fw_dbos", name: "DBOS", tier: "B" },
-      { id: "fw_inngest", name: "Inngest", tier: "B" },
-      { id: "fw_qdrant_chroma", name: "Qdrant / Chroma / Pinecone", tier: "B" },
-      { id: "fw_guardrails", name: "NeMo / Guardrails AI / Llama Guard", tier: "B" },
-      { id: "fw_inspect_ai", name: "Inspect AI", tier: "B" },
-      { id: "fw_garak", name: "garak", tier: "B" },
-      { id: "fw_browser_use", name: "Browser Use / Stagehand / Playwright MCP", tier: "B" },
-      { id: "fw_pipecat_livekit", name: "Pipecat / LiveKit Agents", tier: "B" },
-      { id: "fw_speckit", name: "spec-kit", tier: "B" },
-      { id: "fw_coding_clis", name: "Aider / OpenCode / Cline / mini-swe-agent", tier: "B" },
-      { id: "fw_vllm", name: "vLLM", tier: "B" },
-      { id: "fw_llamacpp_mlx", name: "llama.cpp / MLX", tier: "B" },
-      { id: "fw_unsloth", name: "Unsloth", tier: "B" }
+      // 8 Additional agent frameworks (items 1–6; item 7 Teach-Back optional / —)
+      { id: "fw_langchain", name: "LangChain v1", core: false },
+      { id: "fw_haystack", name: "Haystack", core: false },
+      { id: "fw_claude_sdk", name: "Claude Agent SDK", core: false },
+      { id: "fw_ms_agent", name: "Microsoft Agent Framework", core: false },
+      { id: "fw_strands", name: "Strands Agents", core: false },
+      { id: "fw_smolagents", name: "smolagents", core: false },
+      { id: "fw_mastra_vercel", name: "Mastra / Vercel AI SDK", core: false },
+      { id: "fw_openhands", name: "OpenHands", core: false }
     ];
+
+    const INFRA_TOOLS = [
+      { id: "tool_temporal", name: "Temporal", category: "Durability" },
+      { id: "tool_mcp", name: "MCP", category: "Protocol" },
+      { id: "tool_a2a", name: "A2A", category: "Protocol" },
+      { id: "tool_agui", name: "AG-UI", category: "Protocol" },
+      { id: "tool_litellm", name: "LiteLLM", category: "Gateway" },
+      { id: "tool_phoenix_langfuse", name: "Phoenix / Langfuse", category: "Observability" },
+      { id: "tool_langsmith", name: "LangSmith", category: "Observability" },
+      { id: "tool_pgvector_qdrant", name: "pgvector / Qdrant", category: "Vector DB" },
+      { id: "tool_dspy", name: "DSPy", category: "Optimization" },
+      { id: "tool_ragas_deepeval", name: "Ragas / DeepEval / promptfoo", category: "Evals" },
+      { id: "tool_presidio", name: "Presidio", category: "Privacy" },
+      { id: "tool_memory_stack", name: "LangMem / Letta / Mem0 / Zep", category: "Memory" }
+    ];
+
+    let activeScoreboardTab = "all"; // "all" | "frameworks" | "tools"
 
     const ZERO_COST_GUARDRAILS = [
       { id: "zc_1", html: "<code>.env</code> gitignored; secret scanning (<code>gitleaks</code>) enabled in pre-commit" },
@@ -2246,16 +2272,22 @@
     }
 
     function getFrameworkStats() {
-      let masteredTotal = 0;
-      const byTier = { S: 0, A: 0, B: 0 };
-      const tierTotals = { S: 0, A: 0, B: 0 };
+      let agentMastered = 0;
+      let toolsMastered = 0;
+      let toolsIntegrated = 0;
+      let teachBacksDone = 0;
+      let teachBacksTotal = 0;
       let totalChecksPossible = 0;
       let totalChecksDone = 0;
-      const perFramework = {};
+      const perAgent = {};
+      const perTool = {};
 
-      FRAMEWORKS.forEach((fw) => {
-        tierTotals[fw.tier]++;
-        const reqCols = fw.tier === "B" ? TIER_B_COLS : MASTERY_COLS;
+      AGENT_FRAMEWORKS.forEach((fw) => {
+        const reqCols = fw.core ? AGENT_MASTERY_COLS : AGENT_NONCORE_COLS;
+        if (fw.core) {
+          teachBacksTotal++;
+          if (appState.fwChecks[`${fw.id}_6`]) teachBacksDone++;
+        }
         let done = 0;
         reqCols.forEach((colIdx) => {
           totalChecksPossible++;
@@ -2266,22 +2298,44 @@
         });
         const pct = reqCols.length > 0 ? (done / reqCols.length) * 100 : 0;
         const mastered = done === reqCols.length;
-        if (mastered) {
-          masteredTotal++;
-          byTier[fw.tier]++;
-        }
-        perFramework[fw.id] = { done, total: reqCols.length, pct, mastered };
+        if (mastered) agentMastered++;
+        perAgent[fw.id] = { done, total: reqCols.length, pct, mastered };
       });
+
+      INFRA_TOOLS.forEach((tool) => {
+        let done = 0;
+        if (appState.fwChecks[`${tool.id}_0`]) toolsIntegrated++;
+        TOOL_COLS.forEach((colIdx) => {
+          totalChecksPossible++;
+          if (appState.fwChecks[`${tool.id}_${colIdx}`]) {
+            done++;
+            totalChecksDone++;
+          }
+        });
+        const pct = TOOL_COLS.length > 0 ? (done / TOOL_COLS.length) * 100 : 0;
+        const mastered = done === TOOL_COLS.length;
+        if (mastered) toolsMastered++;
+        perTool[tool.id] = { done, total: TOOL_COLS.length, pct, mastered };
+      });
+
+      const totalItems = AGENT_FRAMEWORKS.length + INFRA_TOOLS.length;
+      const masteredTotal = agentMastered + toolsMastered;
 
       return {
         masteredTotal,
-        totalFrameworks: FRAMEWORKS.length,
-        byTier,
-        tierTotals,
+        totalItems,
+        agentMastered,
+        agentTotal: AGENT_FRAMEWORKS.length,
+        toolsMastered,
+        toolsIntegrated,
+        toolsTotal: INFRA_TOOLS.length,
+        teachBacksDone,
+        teachBacksTotal,
         totalChecksPossible,
         totalChecksDone,
         overallChecklistPct: totalChecksPossible > 0 ? (totalChecksDone / totalChecksPossible) * 100 : 0,
-        perFramework
+        perAgent,
+        perTool
       };
     }
 
@@ -2399,6 +2453,7 @@
                   <h3>
                     <span>${escapeHtml(phase.code)}: ${escapeHtml(phase.title)}</span>
                     ${isMcpPhase ? `<span class="badge badge-cyan">MCP</span>` : ""}
+                    ${phase.checker ? `<span class="badge badge-warning" id="phase_checker_hint_${phase.id}" style="display:none;">Tasks done — run checker</span>` : ""}
                   </h3>
                   <div class="block-subtitle-meta">
                     <span>~${phase.estHours}h</span>
@@ -2486,32 +2541,41 @@
     }
 
     function renderScoreboard() {
-      const tierFilter = document.getElementById("tierFilterSelect").value;
       const fwStats = getFrameworkStats();
-      const tbody = document.getElementById("scoreboardBody");
 
-      const tiers = [
-        { key: "S", label: "Tier S — Production Depth (full 7-item checklist + used in capstone platform)", badge: "badge-info" },
-        { key: "A", label: "Tier A — Mastery Sprint (full 7-item checklist)", badge: "badge-purple" },
-        { key: "B", label: "Tier B — Working Knowledge (items 1 & 6 only: Reference Task + Internals Note)", badge: "badge-neutral" }
+      // Update tab visibility & active button state
+      const panelFw = document.getElementById("sbPanelFrameworks");
+      const panelTools = document.getElementById("sbPanelTools");
+      if (panelFw) panelFw.style.display = (activeScoreboardTab === "all" || activeScoreboardTab === "frameworks") ? "" : "none";
+      if (panelTools) panelTools.style.display = (activeScoreboardTab === "all" || activeScoreboardTab === "tools") ? "" : "none";
+
+      document.querySelectorAll("#scoreboardTabToggle button").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-sb-tab") === activeScoreboardTab);
+      });
+
+      // Group A: Agent Frameworks (14)
+      const fwTbody = document.getElementById("scoreboardFrameworksBody");
+      const groups = [
+        { core: true, label: "Core Agent Frameworks (6) — Full 7-Item Checklist incl. 5-Min Teach-Back", badge: "badge-info" },
+        { core: false, label: "Additional Agent Frameworks (8) — 6-Item Checklist (Teach-Back optional / —)", badge: "badge-purple" }
       ];
 
-      let html = "";
-      tiers.forEach((tierObj) => {
-        if (tierFilter !== "all" && tierFilter !== tierObj.key) return;
-        const list = FRAMEWORKS.filter((f) => f.tier === tierObj.key);
-        html += `
+      let fwHtml = "";
+      groups.forEach((grp) => {
+        const list = AGENT_FRAMEWORKS.filter((f) => f.core === grp.core);
+        const grpDone = list.filter((f) => fwStats.perAgent[f.id].mastered).length;
+        fwHtml += `
           <tr class="tier-row-header">
-            <td colspan="10">${tierObj.label} — ${fwStats.byTier[tierObj.key]} / ${fwStats.tierTotals[tierObj.key]} mastered</td>
+            <td colspan="10">${grp.label} — ${grpDone} / ${list.length} mastered</td>
           </tr>
         `;
 
         list.forEach((fw) => {
-          const st = fwStats.perFramework[fw.id];
-          const colsHtml = MASTERY_COLS.map((colIdx) => {
-            const isApplicable = fw.tier !== "B" || TIER_B_COLS.includes(colIdx);
+          const st = fwStats.perAgent[fw.id];
+          const colsHtml = AGENT_MASTERY_COLS.map((colIdx) => {
+            const isApplicable = fw.core || AGENT_NONCORE_COLS.includes(colIdx);
             if (!isApplicable) {
-              return `<td class="chk-col"><span class="na-dash">—</span></td>`;
+              return `<td class="chk-col"><span class="na-dash" title="Optional (not required for non-core frameworks)">—</span></td>`;
             }
             const key = `${fw.id}_${colIdx}`;
             const checked = !!appState.fwChecks[key];
@@ -2522,10 +2586,10 @@
             `;
           }).join("");
 
-          html += `
+          fwHtml += `
             <tr>
               <td class="fw-name-col">${escapeHtml(fw.name)}</td>
-              <td style="vertical-align:middle;"><span class="badge ${tierObj.badge}">Tier ${fw.tier}</span></td>
+              <td style="vertical-align:middle;"><span class="badge ${grp.badge}">${fw.core ? "Core (6)" : "Sprint"}</span></td>
               ${colsHtml}
               <td style="vertical-align:middle;">
                 <div style="display:flex; flex-direction:column; gap:3px;">
@@ -2541,9 +2605,46 @@
           `;
         });
       });
+      if (fwTbody) fwTbody.innerHTML = fwHtml;
 
-      tbody.innerHTML = html;
-      document.getElementById("scoreboardSummaryBadge").textContent = `${fwStats.masteredTotal} / ${fwStats.totalFrameworks} Mastered`;
+      // Group B: Infra, Protocol & Eval Tools (12)
+      const toolsTbody = document.getElementById("scoreboardToolsBody");
+      const toolLabels = ["Integrated", "Tested / Benchmarked", "Failure mode noted"];
+      const toolsHtml = INFRA_TOOLS.map((tool) => {
+        const st = fwStats.perTool[tool.id];
+        const colsHtml = TOOL_COLS.map((colIdx) => {
+          const key = `${tool.id}_${colIdx}`;
+          const checked = !!appState.fwChecks[key];
+          return `
+            <td class="chk-col">
+              <input type="checkbox" aria-label="${escapeHtml(tool.name)} — ${toolLabels[colIdx]}" ${checked ? "checked" : ""} onchange="toggleFwCheck('${key}', this.checked)" />
+            </td>
+          `;
+        }).join("");
+
+        return `
+          <tr>
+            <td class="fw-name-col">${escapeHtml(tool.name)}</td>
+            <td style="vertical-align:middle;"><span class="badge badge-neutral">${escapeHtml(tool.category)}</span></td>
+            ${colsHtml}
+            <td style="vertical-align:middle;">
+              <div style="display:flex; flex-direction:column; gap:3px;">
+                <span style="font-family:var(--font-mono); font-size:11px; color:${st.mastered ? "var(--success)" : "var(--text-secondary)"}; font-weight:${st.mastered ? "700" : "500"};">
+                  ${st.pct.toFixed(0)}% (${st.done}/${st.total})
+                </span>
+                <div class="progress-track" style="height:5px;">
+                  <div class="progress-fill ${st.mastered ? "ok" : ""}" style="width:${st.pct}%;"></div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+      if (toolsTbody) toolsTbody.innerHTML = toolsHtml;
+
+      document.getElementById("sbFrameworksBadge").textContent = `${fwStats.agentMastered} / ${fwStats.agentTotal} Mastered · ${fwStats.teachBacksDone}/${fwStats.teachBacksTotal} Teach-Backs`;
+      document.getElementById("sbToolsBadge").textContent = `${fwStats.toolsIntegrated} / ${fwStats.toolsTotal} Integrated · ${fwStats.toolsMastered} / ${fwStats.toolsTotal} Complete`;
+      document.getElementById("scoreboardSummaryBadge").textContent = `${fwStats.masteredTotal} / ${fwStats.totalItems} Complete`;
     }
 
     /*************************************************************************
@@ -2603,7 +2704,7 @@
         loggedHrs += Number(meta.actualHours) || 0;
         if (p.checker && meta.checkerPassed) checkersPassing++;
 
-        if (meta.status === "Completed" || pr.stats.pct >= 99.99) {
+        if (meta.status === "Completed") {
           completedPhases++;
         } else if (!foundCurrent) {
           currentPhase = p;
@@ -2635,11 +2736,11 @@
       document.getElementById("kpiActivePhaseTitle").textContent = currentPhase.code;
       document.getElementById("kpiActivePhaseFocus").textContent = currentPhase.title;
 
-      // KPI 4: Frameworks Mastered
-      document.getElementById("kpiFwMastered").textContent = `${fwStats.masteredTotal} / ${fwStats.totalFrameworks}`;
-      document.getElementById("kpiFwTierBadge").textContent = `S:${fwStats.byTier.S}/${fwStats.tierTotals.S} A:${fwStats.byTier.A}/${fwStats.tierTotals.A} B:${fwStats.byTier.B}/${fwStats.tierTotals.B}`;
-      document.getElementById("kpiFwBar").style.width = `${Math.min(100, (fwStats.masteredTotal / fwStats.totalFrameworks) * 100)}%`;
-      document.getElementById("kpiFwChecklistPct").textContent = `${fwStats.overallChecklistPct.toFixed(0)}% of mastery items checked`;
+      // KPI 4: Frameworks & Tools
+      document.getElementById("kpiFwMastered").textContent = `${fwStats.agentMastered + fwStats.toolsIntegrated} / ${fwStats.totalItems}`;
+      document.getElementById("kpiFwTierBadge").textContent = `FW:${fwStats.agentMastered}/${fwStats.agentTotal} · Tools:${fwStats.toolsIntegrated}/${fwStats.toolsTotal}`;
+      document.getElementById("kpiFwBar").style.width = `${Math.min(100, ((fwStats.agentMastered + fwStats.toolsIntegrated) / fwStats.totalItems) * 100)}%`;
+      document.getElementById("kpiFwChecklistPct").textContent = `${fwStats.overallChecklistPct.toFixed(0)}% checked · ${fwStats.teachBacksDone}/${fwStats.teachBacksTotal} teach-backs`;
 
       // KPI 5: Checkers Passing
       document.getElementById("kpiCheckersPassing").textContent = `${checkersPassing} / 16`;
@@ -2667,7 +2768,7 @@
       const phaseLinks = PHASES.map((p) => {
         const st = sched.projections[p.id].stats;
         const isCurr = currentPhase.id === p.id;
-        const isDone = st.pct >= 99.99;
+        const isDone = appState.phaseMeta[p.id].status === "Completed";
         return `
           <a href="#phase_card_${p.id}" class="${isCurr ? "active-nav" : ""}" onclick="openPhase('${p.id}')">
             <span>${p.id === "BUF" ? "Buffer" : `${p.id}: ${p.title.slice(0, 17)}${p.title.length > 17 ? "…" : ""}`}</span>
@@ -2680,7 +2781,7 @@
         <a href="#overview"><span>Overview &amp; KPIs</span></a>
         <a href="#how-to-work"><span>Agent Workflow</span></a>
         <a href="#roadmap"><span>Phases Table</span></a>
-        <a href="#scoreboard"><span>Framework Scoreboard</span><span class="pct">${fwStats.masteredTotal}/${fwStats.totalFrameworks}</span></a>
+        <a href="#scoreboard"><span>Framework Scoreboard</span><span class="pct">${fwStats.agentMastered + fwStats.toolsIntegrated}/${fwStats.totalItems}</span></a>
         <a href="#free-stack"><span>$0 Free Stack</span></a>
         <a href="#ref"><span>Portfolio &amp; Cut Order</span></a>
         <div class="sep">Phases (0–15 + Buf)</div>
@@ -2735,7 +2836,13 @@
         const pctBar = document.getElementById(`phase_pct_bar_${p.id}`);
         if (pctBar) {
           pctBar.style.width = `${pr.stats.pct}%`;
-          pctBar.classList.toggle("ok", pr.stats.pct >= 99.99);
+          pctBar.classList.toggle("ok", meta.status === "Completed");
+        }
+
+        const checkerHint = document.getElementById(`phase_checker_hint_${p.id}`);
+        if (checkerHint) {
+          const waitingForChecker = !!p.checker && pr.stats.total > 0 && pr.stats.completed === pr.stats.total && !meta.checkerPassed;
+          checkerHint.style.display = waitingForChecker ? "inline-flex" : "none";
         }
 
         const statusSel = document.getElementById(`status_select_${p.id}`);
@@ -2768,6 +2875,29 @@
     /*************************************************************************
      * USER INTERACTION HANDLERS
      *************************************************************************/
+    function syncPhaseStatus(phase) {
+      const st = getPhaseStats(phase);
+      const meta = appState.phaseMeta[phase.id];
+      if (!meta) return;
+
+      const allTasksDone = st.total > 0 && st.completed === st.total;
+      const hasChecker = !!phase.checker;
+      const checkerOk = !hasChecker || !!meta.checkerPassed;
+      const anyActivity = st.completed > 0 || (hasChecker && !!meta.checkerPassed);
+
+      if (allTasksDone && checkerOk) {
+        meta.status = "Completed";
+      } else if (anyActivity) {
+        if (meta.status !== "Slipped") {
+          meta.status = "In Progress";
+        }
+      } else {
+        if (meta.status === "Completed" || meta.status === "In Progress") {
+          meta.status = "Not Started";
+        }
+      }
+    }
+
     window.openPhase = function (phaseId) {
       const meta = appState.phaseMeta[phaseId];
       if (meta && meta.collapsed) {
@@ -2793,17 +2923,10 @@
         li.classList.toggle("completed", isChecked);
       });
 
-      PHASES.forEach((p) => {
-        const st = getPhaseStats(p);
-        const meta = appState.phaseMeta[p.id];
-        if (st.completed === st.total && st.total > 0) {
-          meta.status = "Completed";
-        } else if (st.completed > 0 && meta.status === "Not Started") {
-          meta.status = "In Progress";
-        } else if (st.completed === 0 && meta.status === "Completed") {
-          meta.status = "Not Started";
-        }
-      });
+      const owningPhase = PHASES.find((p) => p.tasks.some((t) => t.id === itemId));
+      if (owningPhase) {
+        syncPhaseStatus(owningPhase);
+      }
 
       saveState();
       refreshAll();
@@ -2812,6 +2935,10 @@
     window.togglePhaseChecker = function (phaseId, isChecked) {
       if (appState.phaseMeta[phaseId]) {
         appState.phaseMeta[phaseId].checkerPassed = isChecked;
+        const phase = PHASES.find((p) => p.id === phaseId);
+        if (phase) {
+          syncPhaseStatus(phase);
+        }
         saveState();
         refreshAll();
       }
@@ -2910,7 +3037,12 @@
       });
 
       document.getElementById("phaseFilterSelect").addEventListener("change", refreshAll);
-      document.getElementById("tierFilterSelect").addEventListener("change", renderScoreboard);
+      document.querySelectorAll("#scoreboardTabToggle button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeScoreboardTab = btn.getAttribute("data-sb-tab") || "all";
+          renderScoreboard();
+        });
+      });
 
       document.getElementById("themeToggleBtn").addEventListener("click", () => {
         applyTheme(appState.theme === "dark" ? "light" : "dark");

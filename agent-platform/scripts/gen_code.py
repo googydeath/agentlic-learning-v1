@@ -50,7 +50,16 @@ def parse_json_payload(raw: str) -> dict:
     return json.loads(text)
 
 
+PROTECTED_PREFIXES = ("checks/", ".github/", "Makefile")
+
+
 def safe_write(rel_path: str, content: str, dry_run: bool) -> Path:
+    normalized = rel_path.removeprefix("./")
+    if normalized.startswith(PROTECTED_PREFIXES) or normalized == "checks":
+        raise ValueError(
+            f"Refusing to modify protected grader/CI path: {rel_path}. "
+            "Generated code cannot edit its own checks."
+        )
     candidate = (REPO_ROOT / rel_path).resolve()
     if not str(candidate).startswith(str(REPO_ROOT.resolve())):
         raise ValueError(f"Refusing to write outside repo root: {rel_path}")

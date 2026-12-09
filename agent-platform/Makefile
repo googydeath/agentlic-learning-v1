@@ -1,4 +1,5 @@
 .PHONY: help setup up down ps logs smoke smoke-free mcp lint test check-all \
+        lock-checks unlock-checks verify-checks \
         check-p0 check-p1 check-p2 check-p3 check-p4 check-p5 check-p6 check-p7 \
         check-p8 check-p9 check-p10 check-p11 check-p12 check-p13 check-p14 check-p15 \
         test-p1 test-p2 eval-rag test-p4 test-p5 load test-tenancy chaos-durable \
@@ -63,6 +64,17 @@ lint:
 
 test:
 	uv run pytest tests
+
+lock-checks:
+	shasum -a 256 checks/run_check.py > checks/.checksums.sha256
+	chmod a-w checks/run_check.py checks/.checksums.sha256
+	@echo "Locked checks/ read-only and recorded SHA-256."
+
+unlock-checks:
+	chmod u+w checks/run_check.py checks/.checksums.sha256
+
+verify-checks:
+	shasum -a 256 -c checks/.checksums.sha256
 
 # Automated code generator: make gen-p0 .. make gen-p15
 gen-p0 gen-p1 gen-p2 gen-p3 gen-p4 gen-p5 gen-p6 gen-p7 gen-p8 gen-p9 gen-p10 gen-p11 gen-p12 gen-p13 gen-p14 gen-p15:

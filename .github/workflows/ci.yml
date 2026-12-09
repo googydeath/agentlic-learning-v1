@@ -1,0 +1,30 @@
+name: Agent Platform CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent-platform
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify checks/ integrity (anti-self-grading)
+        run: shasum -a 256 -c checks/.checksums.sha256
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies (Python 3.12)
+        run: uv sync --python 3.12
+
+      - name: Lint (ruff)
+        run: uv run ruff check src scripts checks tests
+
+      - name: Run unit tests
+        run: uv run pytest tests/test_phase0.py -v

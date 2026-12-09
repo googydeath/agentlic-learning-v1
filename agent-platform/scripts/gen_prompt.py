@@ -25,6 +25,7 @@ Read the specification below carefully and generate all required code, tests, co
 Rules:
 - Keep everything $0 (local Ollama + free LLM ladder via LiteLLM, local Docker Compose / kind / free tiers).
 - Never route sensitive data to non-local models (`enforce_data_classification` in `agent_platform.gateway`).
+- NEVER modify `checks/`, `.github/`, or `Makefile` — checkers are read-only so the agent cannot grade itself.
 - Follow Python 3.12 + `uv` conventions; add any new packages via `uv add`.
 - After implementing, run `make check-p{phase}` and fix any failures until it exits 0.
 - Do NOT skip tests or mock away the core requirement.

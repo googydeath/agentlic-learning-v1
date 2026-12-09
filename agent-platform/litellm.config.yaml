@@ -31,12 +31,11 @@ model_list:
       model: openrouter/meta-llama/llama-3.3-70b-instruct:free
       api_key: os.environ/OPENROUTER_API_KEY
 
-  # Rung 4: GitHub Models free tier (synthetic/public data ONLY)
-  - model_name: free/github
+  # Rung 4: Mistral free tier (synthetic/public data ONLY)
+  - model_name: free/mistral
     litellm_params:
-      model: openai/gpt-4o-mini
-      api_base: https://models.inference.ai.azure.com
-      api_key: os.environ/GITHUB_TOKEN
+      model: mistral/mistral-small-latest
+      api_key: os.environ/MISTRAL_API_KEY
 
   # Logical aliases
   - model_name: free/smart
@@ -54,7 +53,7 @@ router_settings:
   num_retries: 2
   timeout: 45
   fallbacks:
-    - {"free/smart": ["free/groq", "free/openrouter", "free/github", "local/chat"]}
+    - {"free/smart": ["free/groq", "free/openrouter", "free/mistral", "local/chat"]}
     - {"free/fast": ["free/gemini", "free/openrouter", "local/chat"]}
 
 litellm_settings:
